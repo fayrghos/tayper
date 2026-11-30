@@ -54,4 +54,12 @@ public class Placa extends Quadro {
             .height(this.tamanho.y() + 30);
         Raylib.DrawRectangleLinesEx(exterior, 5, Colors.BLACK);
     }
+
+    public void mover(Vector2 deslocamento) {
+        this.posicao = Raylib.Vector2Add(this.posicao, deslocamento);
+        this.texto.posicao = Raylib.Vector2Add(
+            this.texto.posicao,
+            deslocamento
+        );
+    }
 }

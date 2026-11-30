@@ -8,6 +8,7 @@ import core.mapa.Cenario;
 import core.mecanicas.Digitador;
 import core.mecanicas.Pontuador;
 import java.util.ArrayList;
+import java.util.Random;
 import ui.conjuntos.BarraStatus;
 import utils.Geral;
 import utils.fluxo.Atualizavel;
@@ -17,6 +18,33 @@ import utils.fluxo.Desenhavel;
  * Carrega a lógica de uma partida jogável inteira.
  */
 public final class Partida implements Atualizavel, Desenhavel {
+
+    private static final float INTERVALO_INICIAL_SPAWN = 4;
+    private static final float INTERVALO_MINIMO_SPAWN = 2;
+
+    private static final int ELIMINACOES_PARA_PROGRESSAO_MAXIMA = 50;
+    private static final String[] VERBOS = {
+        "Andar",
+        "Baixar",
+        "Correr",
+        "Pular",
+        "Saltar",
+        "Lutar",
+        "Atacar",
+        "Defender",
+        "Esquivar",
+        "Buscar",
+        "Caçar",
+        "Vencer",
+        "Perseguir",
+        "Avançar",
+        "Recuar",
+        "Girar",
+        "Parar",
+        "Gritar",
+        "Morder",
+        "Bater",
+    };
 
     public final Jogador jogador = new Jogador(Geral.obterCentroTile(10, 4));
     public final BarraStatus status;
@@ -37,12 +65,12 @@ public final class Partida implements Atualizavel, Desenhavel {
 
     public ArrayList<Inimigo> inimigos = new ArrayList<>();
 
+    private float chanceSpawnDuplo = 0.2f;
+    private float tempoUltimoSpawn;
+    private int inimigosEliminados;
+
     public Partida() {
         this.status = new BarraStatus(jogador, digitador);
-
-        for (Vector2 spawn : spawns) {
-            inimigos.add(new Inimigo(spawn, "A"));
-        }
     }
 
     @Override
@@ -50,8 +78,10 @@ public final class Partida implements Atualizavel, Desenhavel {
         cenario.desenhar();
 
         jogador.desenhar();
-        for (Inimigo inimigo : inimigos) {
-            inimigo.desenhar();
+
+        // Inimigos antigos devem ter prioridade
+        for (int i = inimigos.size() - 1; i >= 0; i--) {
+            inimigos.get(i).desenhar();
         }
 
         status.desenhar();
@@ -59,6 +89,27 @@ public final class Partida implements Atualizavel, Desenhavel {
 
     @Override
     public void atualizar() {
+        float tempoDecorrido = Raylib.GetFrameTime();
+        tempoUltimoSpawn += tempoDecorrido;
+
+        float progresso = Math.min(
+            (float) inimigosEliminados / ELIMINACOES_PARA_PROGRESSAO_MAXIMA,
+            1
+        );
+
+        float intervaloSpawn =
+            INTERVALO_INICIAL_SPAWN -
+            (INTERVALO_INICIAL_SPAWN - INTERVALO_MINIMO_SPAWN) * progresso;
+
+        if (tempoUltimoSpawn >= intervaloSpawn) {
+            tempoUltimoSpawn -= intervaloSpawn;
+            spawnarInimigos();
+        }
+
+        for (Inimigo inimigo : inimigos) {
+            inimigo.moverEmDirecao(jogador.posicao, tempoDecorrido);
+        }
+
         digitador.atualizar();
 
         if (Raylib.IsKeyPressed(Raylib.KEY_ENTER)) {
@@ -73,6 +124,22 @@ public final class Partida implements Atualizavel, Desenhavel {
                 if (inimigo.testarPalavra(entrada)) {
                     jogador.causarDano(inimigo);
                     jogador.pontuador.incrementar(10);
+
+                    if (!inimigo.ativa()) {
+                        inimigosEliminados++;
+                        if (
+                            inimigosEliminados <=
+                            ELIMINACOES_PARA_PROGRESSAO_MAXIMA
+                        ) {
+                            int eliminacoesRestantes =
+                                ELIMINACOES_PARA_PROGRESSAO_MAXIMA -
+                                inimigosEliminados +
+                                1;
+                            chanceSpawnDuplo +=
+                                (1 - chanceSpawnDuplo) / eliminacoesRestantes;
+                        }
+                    }
+
                     encontrado = true;
                 }
             }
@@ -81,6 +148,31 @@ public final class Partida implements Atualizavel, Desenhavel {
                 jogador.receberDano(1);
                 jogador.pontuador.reiniciarSequencia();
             }
+        }
+    }
+
+    private void spawnarInimigos() {
+        Random rand = new Random();
+
+        int primeiroSpawn = rand.nextInt(spawns.length);
+        inimigos.add(
+            new Inimigo(
+                spawns[primeiroSpawn],
+                VERBOS[rand.nextInt(VERBOS.length)]
+            )
+        );
+
+        if (rand.nextFloat() < chanceSpawnDuplo) {
+            int segundoSpawn = rand.nextInt(spawns.length - 1);
+            if (segundoSpawn >= primeiroSpawn) {
+                segundoSpawn++;
+            }
+            inimigos.add(
+                new Inimigo(
+                    spawns[segundoSpawn],
+                    VERBOS[rand.nextInt(VERBOS.length)]
+                )
+            );
         }
     }
 }

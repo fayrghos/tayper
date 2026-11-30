@@ -9,6 +9,8 @@ import ui.componentes.Placa;
  */
 public class Inimigo extends Entidade {
 
+    private static final float VELOCIDADE = 48;
+
     public String palavraChave;
     private Placa caixaPalavra;
 
@@ -30,6 +32,21 @@ public class Inimigo extends Entidade {
      */
     public boolean testarPalavra(String palavra) {
         return palavraChave.equals(palavra);
+    }
+
+    public void moverEmDirecao(Vector2 destino, float tempoDecorrido) {
+        if (!ativo) {
+            return;
+        }
+
+        Vector2 novaPosicao = Raylib.Vector2MoveTowards(
+            posicao,
+            destino,
+            VELOCIDADE * tempoDecorrido
+        );
+
+        caixaPalavra.mover(Raylib.Vector2Subtract(novaPosicao, posicao));
+        posicao = novaPosicao;
     }
 
     @Override
