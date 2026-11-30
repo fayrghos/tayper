@@ -14,7 +14,7 @@ import utils.fluxo.Desenhavel;
  */
 public final class BarraStatus implements Desenhavel {
 
-    public static int ALTURA = 180;
+    public static final int ALTURA = 180;
 
     private Jogador jogador;
     private Digitador digitador;
@@ -36,7 +36,7 @@ public final class BarraStatus implements Desenhavel {
             0,
             Jogo.ALTURA - BarraStatus.ALTURA,
             Jogo.LARGURA,
-            Jogo.ALTURA,
+            BarraStatus.ALTURA,
             Colors.DARKGRAY
         );
 

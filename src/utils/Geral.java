@@ -2,6 +2,7 @@ package utils;
 
 import com.raylib.Raylib;
 import com.raylib.Raylib.Vector2;
+import core.mapa.Cenario;
 
 /**
  * Coleção de funções sem propósito certo.
@@ -32,5 +33,19 @@ public final class Geral {
         float divisor
     ) {
         return Raylib.Vector2Divide(vetor, new Vector2().x(divisor).y(divisor));
+    }
+
+    /**
+     * Retorna o centro do tile na coluna e linha informadas.
+     *
+     * @param coluna Índice da coluna do tile.
+     * @param linha Índice da linha do tile.
+     * @return O centro do tile correspondente.
+     */
+    public static Vector2 obterCentroTile(int coluna, int linha) {
+        int tamanhoTile = Cenario.TAMANHO_TILE;
+        return new Vector2()
+            .x(coluna * tamanhoTile + tamanhoTile / 2)
+            .y(linha * tamanhoTile + tamanhoTile / 2);
     }
 }

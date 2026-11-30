@@ -16,8 +16,8 @@ import utils.fluxo.Desenhavel;
  */
 public final class Jogo implements Atualizavel, Desenhavel {
 
-    public static final int LARGURA = 1280;
-    public static final int ALTURA = 736;
+    public static final int LARGURA = 1344;
+    public static final int ALTURA = 756;
     private boolean rodando = true;
 
     private Map<TipoTela, Tela> telas;
