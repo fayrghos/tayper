@@ -1,9 +1,7 @@
 package core.entidades;
 
-import com.raylib.Colors;
-import com.raylib.Raylib;
 import com.raylib.Raylib.Vector2;
-import utils.Geral;
+import core.sprites.FolhaSprite;
 import utils.fluxo.Atualizavel;
 import utils.fluxo.Desenhavel;
 
@@ -19,9 +17,12 @@ public abstract class Entidade implements Atualizavel, Desenhavel {
     protected boolean ativo = true; // TODO: Remover depois.
     protected int dano = 1;
 
-    public Entidade(int vida, Vector2 posicao) {
+    protected FolhaSprite sprites;
+
+    public Entidade(int vida, Vector2 posicao, FolhaSprite sprites) {
         this.vida = vida;
         this.posicao = posicao;
+        this.sprites = sprites;
     }
 
     /**
@@ -75,13 +76,6 @@ public abstract class Entidade implements Atualizavel, Desenhavel {
 
     @Override
     public void desenhar() {
-        Raylib.DrawRectangleV(
-            Raylib.Vector2Subtract(
-                posicao,
-                Raylib.Vector2Divide(preenchimento, Geral.VETOR2)
-            ),
-            preenchimento,
-            Colors.RED
-        );
+        sprites.desenhar(posicao);
     }
 }

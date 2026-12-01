@@ -2,6 +2,7 @@ package core.entidades;
 
 import com.raylib.Raylib;
 import com.raylib.Raylib.Vector2;
+import core.sprites.FolhaSprite;
 import ui.componentes.Placa;
 
 /**
@@ -15,7 +16,7 @@ public class Inimigo extends Entidade {
     private Placa caixaPalavra;
 
     public Inimigo(Vector2 posicao, String palavraChave) {
-        super(1, posicao);
+        super(1, posicao, new FolhaSprite("zumbi"));
         this.palavraChave = palavraChave;
         this.caixaPalavra = new Placa(
             palavraChave,
@@ -58,7 +59,7 @@ public class Inimigo extends Entidade {
             return;
         }
 
-        super.desenhar();
+        sprites.desenhar((int) Raylib.GetTime() % 3, posicao);
         caixaPalavra.desenhar();
     }
 }
