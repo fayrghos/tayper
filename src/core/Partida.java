@@ -19,11 +19,12 @@ import utils.fluxo.Desenhavel;
  */
 public final class Partida implements Atualizavel, Desenhavel {
 
-    private static final float INTERVALO_INICIAL_SPAWN = 4;
-    private static final float INTERVALO_MINIMO_SPAWN = 2;
+    private static final float INTERVALO_SPAWN_MAX = 4;
+    private static final float INTERVALO_SPAWN_MIN = 2;
+    private static final int MAXIMO_ABATES_PROGRESSO = 50;
+    private static final float RAIO_ELIMINACAO_CONTATO = 256;
 
-    private static final int ELIMINACOES_PARA_PROGRESSAO_MAXIMA = 50;
-    private static final String[] VERBOS = {
+    private static final String[] PALAVRAS = {
         "Andar",
         "Baixar",
         "Correr",
@@ -44,6 +45,30 @@ public final class Partida implements Atualizavel, Desenhavel {
         "Gritar",
         "Morder",
         "Bater",
+        "Ajudar",
+        "Alcançar",
+        "Beber",
+        "Caminhar",
+        "Cantar",
+        "Carregar",
+        "Comer",
+        "Conquistar",
+        "Desviar",
+        "Dormir",
+        "Escrever",
+        "Fugir",
+        "Jogar",
+        "Lançar",
+        "Ler",
+        "Nadar",
+        "Observar",
+        "Ouvir",
+        "Pensar",
+        "Proteger",
+        "Quebrar",
+        "Responder",
+        "Subir",
+        "Voar",
     };
 
     public final Jogador jogador = new Jogador(Geral.obterCentroTile(10, 4));
@@ -64,10 +89,10 @@ public final class Partida implements Atualizavel, Desenhavel {
     public final Pontuador pontuador = new Pontuador();
 
     public ArrayList<Inimigo> inimigos = new ArrayList<>();
+    private int inimigosAbatidos = 0;
 
     private float chanceSpawnDuplo = 0.2f;
-    private float tempoUltimoSpawn;
-    private int inimigosEliminados;
+    private float stampUltimoSpawn = 0f;
 
     public Partida() {
         this.status = new BarraStatus(jogador, digitador);
@@ -90,25 +115,27 @@ public final class Partida implements Atualizavel, Desenhavel {
     @Override
     public void atualizar() {
         float tempoDecorrido = Raylib.GetFrameTime();
-        tempoUltimoSpawn += tempoDecorrido;
+        stampUltimoSpawn += tempoDecorrido;
 
         float progresso = Math.min(
-            (float) inimigosEliminados / ELIMINACOES_PARA_PROGRESSAO_MAXIMA,
+            (float) inimigosAbatidos / MAXIMO_ABATES_PROGRESSO,
             1
         );
 
         float intervaloSpawn =
-            INTERVALO_INICIAL_SPAWN -
-            (INTERVALO_INICIAL_SPAWN - INTERVALO_MINIMO_SPAWN) * progresso;
+            INTERVALO_SPAWN_MAX -
+            (INTERVALO_SPAWN_MAX - INTERVALO_SPAWN_MIN) * progresso;
 
-        if (tempoUltimoSpawn >= intervaloSpawn) {
-            tempoUltimoSpawn -= intervaloSpawn;
+        if (stampUltimoSpawn >= intervaloSpawn) {
+            stampUltimoSpawn -= intervaloSpawn;
             spawnarInimigos();
         }
 
         for (Inimigo inimigo : inimigos) {
             inimigo.moverEmDirecao(jogador.posicao, tempoDecorrido);
         }
+
+        processarContatoInimigo();
 
         digitador.atualizar();
 
@@ -126,18 +153,7 @@ public final class Partida implements Atualizavel, Desenhavel {
                     jogador.pontuador.incrementar(10);
 
                     if (!inimigo.ativa()) {
-                        inimigosEliminados++;
-                        if (
-                            inimigosEliminados <=
-                            ELIMINACOES_PARA_PROGRESSAO_MAXIMA
-                        ) {
-                            int eliminacoesRestantes =
-                                ELIMINACOES_PARA_PROGRESSAO_MAXIMA -
-                                inimigosEliminados +
-                                1;
-                            chanceSpawnDuplo +=
-                                (1 - chanceSpawnDuplo) / eliminacoesRestantes;
-                        }
+                        registrarAbate();
                     }
 
                     encontrado = true;
@@ -145,32 +161,79 @@ public final class Partida implements Atualizavel, Desenhavel {
             }
 
             if (!encontrado) {
-                jogador.receberDano(1);
                 jogador.pontuador.reiniciarSequencia();
             }
         }
     }
 
+    private void processarContatoInimigo() {
+        boolean contatou = false;
+
+        for (Inimigo inimigo : inimigos) {
+            if (
+                inimigo.ativa() &&
+                Math.abs(inimigo.posicao.x() - jogador.posicao.x()) <=
+                    (inimigo.preenchimento.x() + jogador.preenchimento.x()) /
+                        2 &&
+                Math.abs(inimigo.posicao.y() - jogador.posicao.y()) <=
+                    (inimigo.preenchimento.y() + jogador.preenchimento.y()) / 2
+            ) {
+                contatou = true;
+                break;
+            }
+        }
+
+        if (!contatou) {
+            return;
+        }
+
+        jogador.receberDano(1);
+        jogador.pontuador.reiniciarSequencia();
+
+        for (Inimigo inimigo : inimigos) {
+            if (
+                inimigo.ativa() &&
+                Raylib.Vector2DistanceSqr(inimigo.posicao, jogador.posicao) <=
+                    RAIO_ELIMINACAO_CONTATO * RAIO_ELIMINACAO_CONTATO
+            ) {
+                inimigo.receberDano(inimigo.vida());
+                registrarAbate();
+            }
+        }
+    }
+
+    private void registrarAbate() {
+        inimigosAbatidos++;
+
+        if (inimigosAbatidos <= MAXIMO_ABATES_PROGRESSO) {
+            int eliminacoesRestantes =
+                MAXIMO_ABATES_PROGRESSO - inimigosAbatidos + 1;
+            chanceSpawnDuplo += (1 - chanceSpawnDuplo) / eliminacoesRestantes;
+        }
+    }
+
     private void spawnarInimigos() {
         Random rand = new Random();
-
         int primeiroSpawn = rand.nextInt(spawns.length);
+
         inimigos.add(
             new Inimigo(
                 spawns[primeiroSpawn],
-                VERBOS[rand.nextInt(VERBOS.length)]
+                PALAVRAS[rand.nextInt(PALAVRAS.length)]
             )
         );
 
         if (rand.nextFloat() < chanceSpawnDuplo) {
             int segundoSpawn = rand.nextInt(spawns.length - 1);
+
             if (segundoSpawn >= primeiroSpawn) {
                 segundoSpawn++;
             }
+
             inimigos.add(
                 new Inimigo(
                     spawns[segundoSpawn],
-                    VERBOS[rand.nextInt(VERBOS.length)]
+                    PALAVRAS[rand.nextInt(PALAVRAS.length)]
                 )
             );
         }
