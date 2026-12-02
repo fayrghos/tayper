@@ -133,9 +133,7 @@ public final class Cenario implements Desenhavel {
      * @param origem A posição usada para procurar a dinamite mais próxima.
      * @return A posição da dinamite detonada, ou vazio se não houver dinamites.
      */
-    public Optional<Raylib.Vector2> detonarDinamiteMaisProxima(
-        Raylib.Vector2 origem
-    ) {
+    public Optional<Raylib.Vector2> detonarDinamite(Raylib.Vector2 origem) {
         if (dinamites.isEmpty()) {
             return Optional.empty();
         }

@@ -10,6 +10,7 @@ import core.mapa.Cenario;
 import core.mecanicas.Digitador;
 import core.mecanicas.Spawner;
 import java.util.ArrayList;
+import java.util.Optional;
 import ui.conjuntos.BarraStatus;
 import utils.Geral;
 import utils.fluxo.Atualizavel;
@@ -21,6 +22,7 @@ import utils.fluxo.Desenhavel;
 public final class Partida implements Atualizavel, Desenhavel {
 
     private static final float RAIO_ELIMINACAO_CONTATO = 256;
+    private static final float DURACAO_EFEITO_EXPLOSAO = 5f;
 
     public final Jogador jogador = new Jogador(Geral.obterCentroTile(10, 4));
     public final BarraStatus status;
@@ -69,6 +71,7 @@ public final class Partida implements Atualizavel, Desenhavel {
         for (Bala bala : balas) {
             bala.mover(tempoDecorrido);
         }
+
         balas.removeIf(bala -> !bala.ativa());
 
         inimigos.addAll(geradorInimigos.atualizar(tempoDecorrido));
@@ -109,6 +112,8 @@ public final class Partida implements Atualizavel, Desenhavel {
                 jogador.pontuador.reiniciarSequencia();
             }
         }
+
+        inimigos.removeIf(inimigo -> !inimigo.ativa());
     }
 
     /**
@@ -135,10 +140,14 @@ public final class Partida implements Atualizavel, Desenhavel {
             return;
         }
 
-        if (jogador.vida() > 1) {
-            cenario
-                .detonarDinamiteMaisProxima(jogador.posicao)
-                .ifPresent(posicao -> explosoes.add(new Explosao(posicao)));
+        Optional<Vector2> posicaoExplosao =
+            jogador.vida() > 1
+                ? cenario.detonarDinamite(jogador.posicao)
+                : Optional.empty();
+
+        if (posicaoExplosao.isPresent()) {
+            explosoes.add(new Explosao(posicaoExplosao.get()));
+            geradorInimigos.inibirPor(DURACAO_EFEITO_EXPLOSAO);
         }
 
         jogador.receberDano(1);
@@ -154,6 +163,14 @@ public final class Partida implements Atualizavel, Desenhavel {
                 geradorInimigos.registrarAbate();
             }
         }
+
+        if (posicaoExplosao.isPresent()) {
+            for (Inimigo inimigo : inimigos) {
+                if (inimigo.ativa()) {
+                    inimigo.aplicarLentidao(DURACAO_EFEITO_EXPLOSAO);
+                }
+            }
+        }
     }
 
     /**
@@ -165,6 +182,7 @@ public final class Partida implements Atualizavel, Desenhavel {
         for (Explosao explosao : explosoes) {
             explosao.atualizar(tempoDecorrido);
         }
+
         explosoes.removeIf(Explosao::terminou);
     }
 

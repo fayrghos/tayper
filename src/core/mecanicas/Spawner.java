@@ -72,10 +72,12 @@ public final class Spawner {
         Geral.obterCentroTile(19, 7)
     );
 
-    private final Random aleatorio = new Random();
     private int abates;
+    private final Random aleatorio = new Random();
+
     private float chanceSpawnDuplo = 0.2f;
     private float tempoDesdeSpawn;
+    private float tempoInibido;
 
     /**
      * Atualiza o cronômetro e cria inimigos quando chega o próximo spawn.
@@ -84,6 +86,11 @@ public final class Spawner {
      * @return Os inimigos criados nesta atualização, se houver.
      */
     public List<Inimigo> atualizar(float tempoDecorrido) {
+        if (tempoInibido > 0) {
+            tempoInibido = Math.max(0, tempoInibido - tempoDecorrido);
+            return List.of();
+        }
+
         tempoDesdeSpawn += tempoDecorrido;
 
         float progresso = Math.min(
@@ -100,6 +107,15 @@ public final class Spawner {
 
         tempoDesdeSpawn -= intervaloSpawn;
         return criarInimigos();
+    }
+
+    /**
+     * Bloqueia o surgimento de inimigos pelo tempo informado, renovando o prazo.
+     *
+     * @param duracao O tempo durante o qual novos inimigos não surgirão.
+     */
+    public void inibirPor(float duracao) {
+        tempoInibido = Math.max(tempoInibido, duracao);
     }
 
     /**

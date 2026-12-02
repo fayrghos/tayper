@@ -11,7 +11,10 @@ import ui.componentes.Placa;
  */
 public class Inimigo extends Entidade {
 
+    private static final float FATOR_LENTIDAO = 0.5f;
+
     private float velocidade = 48;
+    private float tempoLentidao;
 
     private static final String[] SPRITES = {
         "entidades/zumbi_a",
@@ -50,6 +53,15 @@ public class Inimigo extends Entidade {
     }
 
     /**
+     * Aplica ou renova a lentidão sem acumular reduções de velocidade.
+     *
+     * @param duracao O tempo durante o qual a velocidade será reduzida.
+     */
+    public void aplicarLentidao(float duracao) {
+        tempoLentidao = Math.max(tempoLentidao, duracao);
+    }
+
+    /**
      * Move o inimigo e sua placa em direção ao destino.
      *
      * @param destino A posição para a qual o inimigo se move.
@@ -60,10 +72,14 @@ public class Inimigo extends Entidade {
             return;
         }
 
+        float tempoLento = Math.min(tempoDecorrido, tempoLentidao);
+        tempoLentidao -= tempoLento;
+        float distanciaMovida =
+            velocidade * (tempoDecorrido - tempoLento * (1 - FATOR_LENTIDAO));
         Vector2 novaPosicao = Raylib.Vector2MoveTowards(
             posicao,
             destino,
-            velocidade * tempoDecorrido
+            distanciaMovida
         );
 
         caixaPalavra.mover(Raylib.Vector2Subtract(novaPosicao, posicao));
