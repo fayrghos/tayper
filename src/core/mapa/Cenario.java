@@ -32,6 +32,11 @@ public final class Cenario implements Desenhavel {
     }
 
     private record PosicaoTile(int coluna, int linha) {
+        /**
+         * Converte a posição do tile para o centro em coordenadas da tela.
+         *
+         * @return O centro do tile em coordenadas da tela.
+         */
         Raylib.Vector2 centro() {
             return new Raylib.Vector2()
                 .x(coluna * TAMANHO_TILE + TAMANHO_TILE / 2)
@@ -42,14 +47,6 @@ public final class Cenario implements Desenhavel {
     private record GrupoDecalques(String sprite, List<PosicaoTile> posicoes) {}
 
     private record GrupoTiles(TipoTile tipo, List<PosicaoTile> posicoes) {}
-
-    private record PartePampa(
-        String sprite,
-        int deslocamentoColuna,
-        int deslocamentoLinha
-    ) {}
-
-    private record Pampa(PosicaoTile cantoInferiorEsquerdo) {}
 
     private static final List<GrupoDecalques> DECALQUES = List.of(
         new GrupoDecalques(
@@ -69,16 +66,7 @@ public final class Cenario implements Desenhavel {
         )
     );
 
-    private static final List<PartePampa> PARTES_PAMPA = List.of(
-        new PartePampa("decoracoes/pampa_se", 0, -1),
-        new PartePampa("decoracoes/pampa_sd", 1, -1),
-        new PartePampa("decoracoes/pampa_ie", 0, 0),
-        new PartePampa("decoracoes/pampa_id", 1, 0)
-    );
-
-    private static final List<Pampa> PAMPAS = List.of(
-        new Pampa(new PosicaoTile(11, 2))
-    );
+    private static final List<Pampa> PAMPAS = List.of(new Pampa(11, 2));
 
     private static final List<GrupoTiles> GRUPOS_TILES = List.of(
         new GrupoTiles(
@@ -139,6 +127,12 @@ public final class Cenario implements Desenhavel {
         }
     }
 
+    /**
+     * Detona e remove a dinamite mais próxima da posição informada.
+     *
+     * @param origem A posição usada para procurar a dinamite mais próxima.
+     * @return A posição da dinamite detonada, ou vazio se não houver dinamites.
+     */
     public Optional<Raylib.Vector2> detonarDinamiteMaisProxima(
         Raylib.Vector2 origem
     ) {
@@ -163,6 +157,11 @@ public final class Cenario implements Desenhavel {
         return Optional.of(dinamites.remove(indiceMaisProximo).centro());
     }
 
+    /**
+     * Carrega os sprites usados pelos tiles e decalques do cenário.
+     *
+     * @return Os sprites indexados por seus caminhos.
+     */
     private static Map<String, FolhaSprite> carregarSprites() {
         Map<String, FolhaSprite> sprites = new HashMap<>();
 
@@ -172,10 +171,6 @@ public final class Cenario implements Desenhavel {
 
         for (GrupoDecalques grupo : DECALQUES) {
             sprites.computeIfAbsent(grupo.sprite(), FolhaSprite::new);
-        }
-
-        for (PartePampa parte : PARTES_PAMPA) {
-            sprites.computeIfAbsent(parte.sprite(), FolhaSprite::new);
         }
 
         for (FolhaSprite sprite : sprites.values()) {
@@ -215,15 +210,7 @@ public final class Cenario implements Desenhavel {
         }
 
         for (Pampa pampa : PAMPAS) {
-            for (PartePampa parte : PARTES_PAMPA) {
-                PosicaoTile canto = pampa.cantoInferiorEsquerdo();
-                SPRITES.get(parte.sprite()).desenhar(
-                    new PosicaoTile(
-                        canto.coluna() + parte.deslocamentoColuna(),
-                        canto.linha() + parte.deslocamentoLinha()
-                    ).centro()
-                );
-            }
+            pampa.desenhar();
         }
 
         FolhaSprite spriteDinamite = SPRITES.get(SPRITE_DINAMITE);

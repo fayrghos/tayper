@@ -14,7 +14,7 @@ public abstract class Entidade implements Atualizavel, Desenhavel {
     public Vector2 preenchimento = new Vector2().x(64).y(64);
 
     protected int vida;
-    protected boolean ativo = true; // TODO: Remover depois.
+    protected boolean ativo = true;
     protected int dano = 1;
 
     protected FolhaSprite sprites;
@@ -37,7 +37,7 @@ public abstract class Entidade implements Atualizavel, Desenhavel {
     /**
      * Causa dano em uma entidade.
      *
-     * @param entidade
+     * @param entidade A entidade que receberá o dano.
      */
     public void causarDano(Entidade entidade) {
         entidade.receberDano(dano);

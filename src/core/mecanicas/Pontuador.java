@@ -9,18 +9,10 @@ public final class Pontuador {
     private int sequencia = 1;
     private final int SEQUENCIA_MAX = 16;
 
-    /**
-     * Cria uma nova instância de pontuador com valor inicial.
-     *
-     * @param inicial O valor inicial.
-     */
     public Pontuador(int inicial) {
         this.pontuacao = inicial;
     }
 
-    /**
-     * Cria uma nova instância de um pontuador.
-     */
     public Pontuador() {
         this(0);
     }
@@ -54,7 +46,7 @@ public final class Pontuador {
     }
 
     /**
-     * Obtem a pontuação do jogador.
+     * Obtém a pontuação do jogador.
      *
      * @return A pontuação do jogador.
      */
@@ -62,6 +54,11 @@ public final class Pontuador {
         return pontuacao;
     }
 
+    /**
+     * Obtém o multiplicador atual da sequência.
+     *
+     * @return O multiplicador atual.
+     */
     public int sequenciaAtual() {
         return sequencia;
     }

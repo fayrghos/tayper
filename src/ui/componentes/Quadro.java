@@ -20,13 +20,6 @@ public class Quadro implements Desenhavel {
     protected Vector2 posicao;
     protected Vector2 tamanho;
 
-    /**
-     * Cria uma nova instância de quadro.
-     *
-     * @param posicao A posição inicial.
-     * @param tamanho As dimensões iniciais.
-     * @param centralizar Se o quadro deve ser centralizado.
-     */
     public Quadro(Vector2 posicao, Vector2 tamanho, boolean centralizar) {
         this.posicao = posicao;
         this.tamanho = tamanho;
@@ -40,6 +33,11 @@ public class Quadro implements Desenhavel {
         }
     }
 
+    /**
+     * Define a cor de fundo do quadro.
+     *
+     * @param novaCor A nova cor de fundo.
+     */
     public void definirCorFundo(Color novaCor) {
         this.corFundo = novaCor;
     }

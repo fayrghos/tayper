@@ -22,12 +22,6 @@ public final class BarraStatus implements Desenhavel {
     private final Placa placaPontuacao;
     private final Placa placaSequencia;
 
-    /**
-     * Cria uma nova instância de barra de status.
-     *
-     * @param jogador O jogador.
-     * @param digitador O digitador do jogo.
-     */
     public BarraStatus(Jogador jogador, Digitador digitador) {
         this.jogador = jogador;
         this.digitador = digitador;

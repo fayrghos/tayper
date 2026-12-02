@@ -20,6 +20,12 @@ public final class Jogador extends Entidade {
         this.pontuador = new Pontuador();
     }
 
+    /**
+     * Levanta a arma na direção do alvo e retorna a origem do disparo.
+     *
+     * @param alvo A posição do alvo do disparo.
+     * @return A posição de origem do projétil.
+     */
     public Vector2 prepararDisparo(Vector2 alvo) {
         int lado = alvo.x() < posicao.x() ? -1 : 1;
         frameSprite = lado < 0 ? 1 : 2;
@@ -35,6 +41,11 @@ public final class Jogador extends Entidade {
         atualizar(Raylib.GetFrameTime());
     }
 
+    /**
+     * Atualiza o tempo da animação de disparo.
+     *
+     * @param tempoDecorrido O tempo decorrido desde a atualização anterior.
+     */
     public void atualizar(float tempoDecorrido) {
         if (tempoArmaLevantada <= 0) {
             return;

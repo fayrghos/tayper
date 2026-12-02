@@ -13,14 +13,6 @@ public class Placa extends Quadro {
 
     protected Texto texto;
 
-    /**
-     * Cria uma nova instância de placa.
-     *
-     * @param linha O texto a ser exibido.
-     * @param posicao A posição inicial.
-     * @param tamanho As dimensões iniciais.
-     * @param centralizar Se o quadro deve ser centralizado.
-     */
     public Placa(
         String linha,
         Vector2 posicao,
@@ -55,6 +47,11 @@ public class Placa extends Quadro {
         Raylib.DrawRectangleLinesEx(exterior, 5, Colors.BLACK);
     }
 
+    /**
+     * Move a placa e o texto junto com ela.
+     *
+     * @param deslocamento O deslocamento aplicado à placa.
+     */
     public void mover(Vector2 deslocamento) {
         this.posicao = Raylib.Vector2Add(this.posicao, deslocamento);
         this.texto.posicao = Raylib.Vector2Add(
@@ -63,6 +60,11 @@ public class Placa extends Quadro {
         );
     }
 
+    /**
+     * Substitui o texto exibido pela placa.
+     *
+     * @param novoTexto O novo texto da placa.
+     */
     public void definirTexto(String novoTexto) {
         this.texto.linha = novoTexto;
     }

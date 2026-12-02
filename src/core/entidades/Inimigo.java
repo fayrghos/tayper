@@ -42,12 +42,19 @@ public class Inimigo extends Entidade {
     /**
      * Testa se a palavra inserida é igual a palavra do inimigo.
      *
+     * @param palavra A palavra digitada pelo jogador.
      * @return Se as palavras coincidem.
      */
     public boolean testarPalavra(String palavra) {
         return palavraChave.equals(palavra);
     }
 
+    /**
+     * Move o inimigo e sua placa em direção ao destino.
+     *
+     * @param destino A posição para a qual o inimigo se move.
+     * @param tempoDecorrido O tempo decorrido desde a atualização anterior.
+     */
     public void moverEmDirecao(Vector2 destino, float tempoDecorrido) {
         if (!ativo) {
             return;

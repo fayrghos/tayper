@@ -9,13 +9,6 @@ public class Ciclador {
     public int min;
     public int max;
 
-    /**
-     * Cria um novo contador cíclico de inteiros.
-     *
-     * @param inicial O valor inicial do contador.
-     * @param min O valor mínimo do contador.
-     * @param max O valor máximo do contador.
-     */
     public Ciclador(int inicial, int min, int max) {
         this.atual = inicial;
         this.min = min;

@@ -20,12 +20,6 @@ public class Texto implements Desenhavel {
     protected final Font fonte;
     protected final Color cor;
 
-    /**
-     * Gera um novo texto posicionável.
-     *
-     * @param linha O texto a ser posicionado.
-     * @param posicao A posição dele.
-     */
     public Texto(String linha, float tamanho, Vector2 posicao, Color cor) {
         this.linha = linha;
         this.tamanho = tamanho;
