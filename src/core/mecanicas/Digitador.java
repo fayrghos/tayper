@@ -21,6 +21,7 @@ public final class Digitador implements Atualizavel, Desenhavel {
         "çáéíóúâêôãõÇÁÉÍÓÚÂÊÔÃÕ";
 
     private final Placa placa;
+    private final Texto cursor;
 
     public Digitador() {
         Raylib.Vector2 centro = new Raylib.Vector2()
@@ -35,6 +36,7 @@ public final class Digitador implements Atualizavel, Desenhavel {
         );
 
         this.texto = new Texto("", 80f, centro, Colors.BLACK).espaco(10);
+        this.cursor = new Texto("_", 80f, centro, Colors.BLACK).espaco(10);
     }
 
     @Override
@@ -55,7 +57,15 @@ public final class Digitador implements Atualizavel, Desenhavel {
     @Override
     public void desenhar() {
         placa.desenhar();
-        this.texto.desenhar();
+
+        if (texto.linha.isEmpty()) {
+            if (Raylib.GetTime() % 1.0 < 0.5) {
+                cursor.desenhar();
+            }
+            return;
+        }
+
+        texto.desenhar();
     }
 
     /**
