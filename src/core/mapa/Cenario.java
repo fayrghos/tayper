@@ -18,7 +18,8 @@ public final class Cenario implements Desenhavel {
     private static final int LINHAS = 9;
 
     private enum TipoTile {
-        GRAMA("grama");
+        GRAMA("grama"),
+        TERRA("terra");
 
         private final String nomeSprite;
 
@@ -37,6 +38,8 @@ public final class Cenario implements Desenhavel {
 
     private record GrupoDecalques(String sprite, List<PosicaoTile> posicoes) {}
 
+    private record GrupoTiles(TipoTile tipo, List<PosicaoTile> posicoes) {}
+
     private static final List<GrupoDecalques> DECALQUES = List.of(
         new GrupoDecalques(
             "buraco",
@@ -48,6 +51,39 @@ public final class Cenario implements Desenhavel {
                 new PosicaoTile(19, 4),
                 new PosicaoTile(19, 7)
             )
+        ),
+        new GrupoDecalques(
+            "dinamite",
+            List.of(new PosicaoTile(10, 3), new PosicaoTile(10, 5))
+        )
+    );
+
+    private static final List<GrupoTiles> GRUPOS_TILES = List.of(
+        new GrupoTiles(
+            TipoTile.TERRA,
+            List.of(
+                new PosicaoTile(3, 0),
+                new PosicaoTile(3, 1),
+                new PosicaoTile(3, 2),
+                new PosicaoTile(17, 6),
+                new PosicaoTile(17, 7),
+                new PosicaoTile(17, 8),
+                new PosicaoTile(9, 3),
+                new PosicaoTile(9, 4),
+                new PosicaoTile(9, 5),
+                new PosicaoTile(10, 3),
+                new PosicaoTile(10, 4),
+                new PosicaoTile(10, 5),
+                new PosicaoTile(11, 3),
+                new PosicaoTile(11, 4),
+                new PosicaoTile(11, 5),
+                new PosicaoTile(8, 5),
+                new PosicaoTile(11, 6),
+                new PosicaoTile(10, 6),
+                new PosicaoTile(11, 2),
+                new PosicaoTile(12, 2),
+                new PosicaoTile(12, 3)
+            )
         )
     );
 
@@ -58,7 +94,16 @@ public final class Cenario implements Desenhavel {
     public Cenario() {
         for (int linha = 0; linha < LINHAS; linha++) {
             for (int coluna = 0; coluna < COLUNAS; coluna++) {
-                tiles[linha][coluna] = TipoTile.GRAMA;
+                tiles[linha][coluna] =
+                    coluna < 3 || coluna >= COLUNAS - 3
+                        ? TipoTile.TERRA
+                        : TipoTile.GRAMA;
+            }
+        }
+
+        for (GrupoTiles grupo : GRUPOS_TILES) {
+            for (PosicaoTile posicao : grupo.posicoes()) {
+                tiles[posicao.linha()][posicao.coluna()] = grupo.tipo();
             }
         }
     }
