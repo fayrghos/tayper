@@ -7,7 +7,7 @@ import java.util.Random;
 import ui.componentes.Placa;
 
 /**
- * Representa um inimigo no jogo.
+ * Representa um zumbi.
  */
 public class Inimigo extends Entidade {
 

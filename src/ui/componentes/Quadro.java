@@ -2,6 +2,7 @@ package ui.componentes;
 
 import com.raylib.Colors;
 import com.raylib.Raylib;
+import com.raylib.Raylib.Color;
 import com.raylib.Raylib.Rectangle;
 import com.raylib.Raylib.Vector2;
 import utils.Geral;
@@ -13,6 +14,8 @@ import utils.fluxo.Desenhavel;
 public class Quadro implements Desenhavel {
 
     private static final int ESPESSURA = 5;
+
+    protected Color corFundo;
 
     protected Vector2 posicao;
     protected Vector2 tamanho;
@@ -27,6 +30,7 @@ public class Quadro implements Desenhavel {
     public Quadro(Vector2 posicao, Vector2 tamanho, boolean centralizar) {
         this.posicao = posicao;
         this.tamanho = tamanho;
+        this.corFundo = Colors.WHITE;
 
         if (centralizar) {
             this.posicao = Raylib.Vector2Subtract(
@@ -34,6 +38,10 @@ public class Quadro implements Desenhavel {
                 Geral.divideVetor(this.tamanho, 2)
             );
         }
+    }
+
+    public void definirCorFundo(Color novaCor) {
+        this.corFundo = novaCor;
     }
 
     @Override
@@ -50,6 +58,6 @@ public class Quadro implements Desenhavel {
             .y(this.posicao.y())
             .width(this.tamanho.x())
             .height(this.tamanho.y());
-        Raylib.DrawRectangleRec(interior, Colors.WHITE);
+        Raylib.DrawRectangleRec(interior, corFundo);
     }
 }

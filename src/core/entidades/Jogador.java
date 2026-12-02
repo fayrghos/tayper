@@ -6,7 +6,7 @@ import core.mecanicas.Pontuador;
 import core.sprites.FolhaSprite;
 
 /**
- * Representa um jogador.
+ * Representa um sobrevivente.
  */
 public final class Jogador extends Entidade {
 

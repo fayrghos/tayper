@@ -62,4 +62,8 @@ public class Placa extends Quadro {
             deslocamento
         );
     }
+
+    public void definirTexto(String novoTexto) {
+        this.texto.linha = novoTexto;
+    }
 }

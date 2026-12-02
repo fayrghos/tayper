@@ -3,6 +3,7 @@ package core.mecanicas;
 import com.raylib.Colors;
 import com.raylib.Raylib;
 import core.Jogo;
+import ui.componentes.Placa;
 import ui.componentes.Texto;
 import utils.Geral;
 import utils.fluxo.Atualizavel;
@@ -19,13 +20,21 @@ public final class Digitador implements Atualizavel, Desenhavel {
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ" +
         "çáéíóúâêôãõÇÁÉÍÓÚÂÊÔÃÕ";
 
+    private final Placa placa;
+
     public Digitador() {
-        this.texto = new Texto(
+        Raylib.Vector2 centro = new Raylib.Vector2()
+            .x(Jogo.LARGURA / 2)
+            .y(Jogo.ALTURA - 90);
+
+        this.placa = new Placa(
             "",
-            80f,
-            new Raylib.Vector2().x(Jogo.LARGURA / 2).y(Jogo.ALTURA - 80),
-            Colors.WHITE
-        ).espaco(10);
+            centro,
+            new Raylib.Vector2().x(820).y(130),
+            true
+        );
+
+        this.texto = new Texto("", 80f, centro, Colors.BLACK).espaco(10);
     }
 
     @Override
@@ -45,6 +54,7 @@ public final class Digitador implements Atualizavel, Desenhavel {
 
     @Override
     public void desenhar() {
+        placa.desenhar();
         this.texto.desenhar();
     }
 
