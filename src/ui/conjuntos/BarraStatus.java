@@ -1,10 +1,10 @@
 package ui.conjuntos;
 
-import com.raylib.Colors;
 import com.raylib.Raylib.Vector2;
 import core.Jogo;
 import core.entidades.Jogador;
 import core.mecanicas.Digitador;
+import core.sprites.FolhaSprite;
 import ui.componentes.Placa;
 import utils.fluxo.Desenhavel;
 
@@ -33,7 +33,9 @@ public final class BarraStatus implements Desenhavel {
             new Vector2().x(Jogo.LARGURA - 10).y(ALTURA - 10),
             true
         );
-        this.placaBarra.definirCorFundo(Colors.DARKGRAY);
+        this.placaBarra.definirTexturaFundo(
+            new FolhaSprite("decoracoes/metal")
+        );
 
         this.placaPontuacao = new Placa(
             "",

@@ -5,6 +5,7 @@ import com.raylib.Raylib;
 import com.raylib.Raylib.Color;
 import com.raylib.Raylib.Rectangle;
 import com.raylib.Raylib.Vector2;
+import core.sprites.FolhaSprite;
 import utils.Geral;
 import utils.fluxo.Desenhavel;
 
@@ -19,6 +20,8 @@ public class Quadro implements Desenhavel {
 
     protected Vector2 posicao;
     protected Vector2 tamanho;
+
+    private FolhaSprite texturaFundo;
 
     public Quadro(Vector2 posicao, Vector2 tamanho, boolean centralizar) {
         this.posicao = posicao;
@@ -42,6 +45,19 @@ public class Quadro implements Desenhavel {
         this.corFundo = novaCor;
     }
 
+    /**
+     * Define uma textura que será repetida no fundo do quadro.
+     *
+     * @param textura A textura usada no fundo.
+     */
+    public void definirTexturaFundo(FolhaSprite textura) {
+        this.texturaFundo = textura;
+        Raylib.SetTextureFilter(
+            textura.getTextura(),
+            Raylib.TEXTURE_FILTER_POINT
+        );
+    }
+
     @Override
     public void desenhar() {
         Rectangle contorno = new Rectangle()
@@ -56,6 +72,42 @@ public class Quadro implements Desenhavel {
             .y(this.posicao.y())
             .width(this.tamanho.x())
             .height(this.tamanho.y());
-        Raylib.DrawRectangleRec(interior, corFundo);
+
+        if (texturaFundo == null) {
+            Raylib.DrawRectangleRec(interior, corFundo);
+        } else {
+            desenharTexturaFundo();
+        }
+    }
+
+    /**
+     * Preenche o interior do quadro repetindo a textura em tiles.
+     */
+    private void desenharTexturaFundo() {
+        var textura = texturaFundo.getTextura();
+        int tamanhoTile = FolhaSprite.TAMANHO_AMPLIADO;
+        float escalaFonte = (float) FolhaSprite.TAMANHO_NORMAL / tamanhoTile;
+
+        for (float y = 0; y < tamanho.y(); y += tamanhoTile) {
+            float alturaTile = Math.min(tamanhoTile, tamanho.y() - y);
+
+            for (float x = 0; x < tamanho.x(); x += tamanhoTile) {
+                float larguraTile = Math.min(tamanhoTile, tamanho.x() - x);
+                Raylib.DrawTexturePro(
+                    textura,
+                    new Rectangle()
+                        .width(larguraTile * escalaFonte)
+                        .height(alturaTile * escalaFonte),
+                    new Rectangle()
+                        .x(posicao.x() + x)
+                        .y(posicao.y() + y)
+                        .width(larguraTile)
+                        .height(alturaTile),
+                    Raylib.Vector2Zero(),
+                    0f,
+                    Colors.WHITE
+                );
+            }
+        }
     }
 }
