@@ -8,6 +8,7 @@ import core.entidades.Jogador;
 import core.mapa.Cenario;
 import core.mecanicas.Digitador;
 import core.mecanicas.Pontuador;
+import core.sprites.FolhaSprite;
 import java.util.ArrayList;
 import java.util.Random;
 import ui.conjuntos.BarraStatus;
@@ -25,6 +26,9 @@ public final class Partida implements Atualizavel, Desenhavel {
 
     private static final int MAXIMO_ABATES_PROGRESSO = 70;
     private static final float RAIO_ELIMINACAO_CONTATO = 256;
+    private static final float DURACAO_EXPLOSAO = 0.5f;
+    private static final int QUANTIDADE_FRAMES_EXPLOSAO = 5;
+    private static final int TAMANHO_EXPLOSAO = 512;
 
     private static final String[] PALAVRAS = {
         "Andar",
@@ -92,6 +96,10 @@ public final class Partida implements Atualizavel, Desenhavel {
 
     public ArrayList<Inimigo> inimigos = new ArrayList<>();
     private final ArrayList<Bala> balas = new ArrayList<>();
+    private final ArrayList<EfeitoExplosao> explosoes = new ArrayList<>();
+    private final FolhaSprite spriteExplosao = new FolhaSprite(
+        "efeitos/explosao"
+    );
     private int inimigosAbatidos = 0;
 
     private float chanceSpawnDuplo = 0.2f;
@@ -116,6 +124,14 @@ public final class Partida implements Atualizavel, Desenhavel {
             bala.desenhar();
         }
 
+        for (EfeitoExplosao explosao : explosoes) {
+            spriteExplosao.desenhar(
+                explosao.frame(),
+                explosao.posicao,
+                TAMANHO_EXPLOSAO
+            );
+        }
+
         status.desenhar();
     }
 
@@ -123,6 +139,7 @@ public final class Partida implements Atualizavel, Desenhavel {
     public void atualizar() {
         float tempoDecorrido = Raylib.GetFrameTime();
         jogador.atualizar(tempoDecorrido);
+        atualizarExplosoes(tempoDecorrido);
 
         for (Bala bala : balas) {
             bala.mover(tempoDecorrido);
@@ -169,7 +186,8 @@ public final class Partida implements Atualizavel, Desenhavel {
                     );
 
                     if (!inimigo.ativa()) {
-                        registrarAbate(inimigo);
+                        dispararEm(inimigo);
+                        registrarAbate();
                     }
 
                     encontrado = true;
@@ -203,6 +221,14 @@ public final class Partida implements Atualizavel, Desenhavel {
             return;
         }
 
+        if (jogador.vida() > 1) {
+            cenario
+                .detonarDinamiteMaisProxima(jogador.posicao)
+                .ifPresent(posicao ->
+                    explosoes.add(new EfeitoExplosao(posicao))
+                );
+        }
+
         jogador.receberDano(1);
         jogador.pontuador.reiniciarSequencia();
 
@@ -213,14 +239,50 @@ public final class Partida implements Atualizavel, Desenhavel {
                     RAIO_ELIMINACAO_CONTATO * RAIO_ELIMINACAO_CONTATO
             ) {
                 inimigo.receberDano(inimigo.vida());
-                registrarAbate(inimigo);
+                registrarAbate();
             }
         }
     }
 
-    private void registrarAbate(Inimigo inimigo) {
+    private void atualizarExplosoes(float tempoDecorrido) {
+        for (EfeitoExplosao explosao : explosoes) {
+            explosao.atualizar(tempoDecorrido);
+        }
+        explosoes.removeIf(EfeitoExplosao::terminou);
+    }
+
+    private static final class EfeitoExplosao {
+
+        private final Vector2 posicao;
+        private float tempoDecorrido;
+
+        private EfeitoExplosao(Vector2 posicao) {
+            this.posicao = posicao;
+        }
+
+        private void atualizar(float tempo) {
+            tempoDecorrido += tempo;
+        }
+
+        private boolean terminou() {
+            return tempoDecorrido >= DURACAO_EXPLOSAO;
+        }
+
+        private int frame() {
+            return Math.min(
+                (int) ((tempoDecorrido / DURACAO_EXPLOSAO) *
+                    QUANTIDADE_FRAMES_EXPLOSAO),
+                QUANTIDADE_FRAMES_EXPLOSAO - 1
+            );
+        }
+    }
+
+    private void dispararEm(Inimigo inimigo) {
         Vector2 origem = jogador.prepararDisparo(inimigo.posicao);
         balas.add(new Bala(origem, inimigo.posicao));
+    }
+
+    private void registrarAbate() {
         inimigosAbatidos++;
 
         if (inimigosAbatidos <= MAXIMO_ABATES_PROGRESSO) {

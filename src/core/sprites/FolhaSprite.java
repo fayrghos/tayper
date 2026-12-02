@@ -37,6 +37,10 @@ public class FolhaSprite {
     }
 
     public void desenhar(int indiceFrame, Vector2 posicao) {
+        desenhar(indiceFrame, posicao, TAMANHO_AMPLIADO);
+    }
+
+    public void desenhar(int indiceFrame, Vector2 posicao, int tamanho) {
         Raylib.DrawTexturePro(
             textura,
             new Rectangle()
@@ -44,10 +48,10 @@ public class FolhaSprite {
                 .width(TAMANHO_NORMAL)
                 .height(TAMANHO_NORMAL),
             new Rectangle()
-                .x(posicao.x() - TAMANHO_NORMAL)
-                .y(posicao.y() - TAMANHO_NORMAL)
-                .width(TAMANHO_AMPLIADO)
-                .height(TAMANHO_AMPLIADO),
+                .x(posicao.x() - tamanho / 2)
+                .y(posicao.y() - tamanho / 2)
+                .width(tamanho)
+                .height(tamanho),
             Raylib.Vector2Zero(),
             0f,
             Colors.WHITE

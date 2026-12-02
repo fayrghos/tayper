@@ -2,9 +2,11 @@ package core.mapa;
 
 import com.raylib.Raylib;
 import core.sprites.FolhaSprite;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import utils.fluxo.Desenhavel;
 
 /**
@@ -16,10 +18,11 @@ public final class Cenario implements Desenhavel {
 
     private static final int COLUNAS = 21;
     private static final int LINHAS = 9;
+    private static final String SPRITE_DINAMITE = "decoracoes/dinamite";
 
     private enum TipoTile {
-        GRAMA("grama"),
-        TERRA("terra");
+        GRAMA("chao/grama"),
+        TERRA("chao/terra");
 
         private final String nomeSprite;
 
@@ -40,9 +43,17 @@ public final class Cenario implements Desenhavel {
 
     private record GrupoTiles(TipoTile tipo, List<PosicaoTile> posicoes) {}
 
+    private record PartePampa(
+        String sprite,
+        int deslocamentoColuna,
+        int deslocamentoLinha
+    ) {}
+
+    private record Pampa(PosicaoTile cantoInferiorEsquerdo) {}
+
     private static final List<GrupoDecalques> DECALQUES = List.of(
         new GrupoDecalques(
-            "buraco",
+            "decoracoes/buraco",
             List.of(
                 new PosicaoTile(1, 1),
                 new PosicaoTile(1, 4),
@@ -53,9 +64,20 @@ public final class Cenario implements Desenhavel {
             )
         ),
         new GrupoDecalques(
-            "dinamite",
+            SPRITE_DINAMITE,
             List.of(new PosicaoTile(10, 3), new PosicaoTile(10, 5))
         )
+    );
+
+    private static final List<PartePampa> PARTES_PAMPA = List.of(
+        new PartePampa("decoracoes/pampa_se", 0, -1),
+        new PartePampa("decoracoes/pampa_sd", 1, -1),
+        new PartePampa("decoracoes/pampa_ie", 0, 0),
+        new PartePampa("decoracoes/pampa_id", 1, 0)
+    );
+
+    private static final List<Pampa> PAMPAS = List.of(
+        new Pampa(new PosicaoTile(11, 2))
     );
 
     private static final List<GrupoTiles> GRUPOS_TILES = List.of(
@@ -82,6 +104,8 @@ public final class Cenario implements Desenhavel {
                 new PosicaoTile(10, 6),
                 new PosicaoTile(11, 2),
                 new PosicaoTile(12, 2),
+                new PosicaoTile(11, 1),
+                new PosicaoTile(12, 1),
                 new PosicaoTile(12, 3)
             )
         )
@@ -90,6 +114,7 @@ public final class Cenario implements Desenhavel {
     private static final Map<String, FolhaSprite> SPRITES = carregarSprites();
 
     private final TipoTile[][] tiles = new TipoTile[LINHAS][COLUNAS];
+    private final List<PosicaoTile> dinamites = new ArrayList<>();
 
     public Cenario() {
         for (int linha = 0; linha < LINHAS; linha++) {
@@ -106,6 +131,36 @@ public final class Cenario implements Desenhavel {
                 tiles[posicao.linha()][posicao.coluna()] = grupo.tipo();
             }
         }
+
+        for (GrupoDecalques grupo : DECALQUES) {
+            if (grupo.sprite().equals(SPRITE_DINAMITE)) {
+                dinamites.addAll(grupo.posicoes());
+            }
+        }
+    }
+
+    public Optional<Raylib.Vector2> detonarDinamiteMaisProxima(
+        Raylib.Vector2 origem
+    ) {
+        if (dinamites.isEmpty()) {
+            return Optional.empty();
+        }
+
+        int indiceMaisProximo = 0;
+        float menorDistancia = Float.MAX_VALUE;
+
+        for (int i = 0; i < dinamites.size(); i++) {
+            float distancia = Raylib.Vector2DistanceSqr(
+                origem,
+                dinamites.get(i).centro()
+            );
+            if (distancia < menorDistancia) {
+                menorDistancia = distancia;
+                indiceMaisProximo = i;
+            }
+        }
+
+        return Optional.of(dinamites.remove(indiceMaisProximo).centro());
     }
 
     private static Map<String, FolhaSprite> carregarSprites() {
@@ -117,6 +172,10 @@ public final class Cenario implements Desenhavel {
 
         for (GrupoDecalques grupo : DECALQUES) {
             sprites.computeIfAbsent(grupo.sprite(), FolhaSprite::new);
+        }
+
+        for (PartePampa parte : PARTES_PAMPA) {
+            sprites.computeIfAbsent(parte.sprite(), FolhaSprite::new);
         }
 
         for (FolhaSprite sprite : sprites.values()) {
@@ -145,10 +204,31 @@ public final class Cenario implements Desenhavel {
         }
 
         for (GrupoDecalques grupo : DECALQUES) {
+            if (grupo.sprite().equals(SPRITE_DINAMITE)) {
+                continue;
+            }
+
             FolhaSprite sprite = SPRITES.get(grupo.sprite());
             for (PosicaoTile posicao : grupo.posicoes()) {
                 sprite.desenhar(posicao.centro());
             }
+        }
+
+        for (Pampa pampa : PAMPAS) {
+            for (PartePampa parte : PARTES_PAMPA) {
+                PosicaoTile canto = pampa.cantoInferiorEsquerdo();
+                SPRITES.get(parte.sprite()).desenhar(
+                    new PosicaoTile(
+                        canto.coluna() + parte.deslocamentoColuna(),
+                        canto.linha() + parte.deslocamentoLinha()
+                    ).centro()
+                );
+            }
+        }
+
+        FolhaSprite spriteDinamite = SPRITES.get(SPRITE_DINAMITE);
+        for (PosicaoTile dinamite : dinamites) {
+            spriteDinamite.desenhar(dinamite.centro());
         }
     }
 }
