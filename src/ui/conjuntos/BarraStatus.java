@@ -18,7 +18,6 @@ public final class BarraStatus implements Desenhavel {
     private Jogador jogador;
     private Digitador digitador;
     private final Placa placaBarra;
-    private final Placa placaVida;
     private final Placa placaPontuacao;
     private final Placa placaSequencia;
 
@@ -36,17 +35,10 @@ public final class BarraStatus implements Desenhavel {
         );
         this.placaBarra.definirCorFundo(Colors.DARKGRAY);
 
-        this.placaVida = new Placa(
-            "",
-            new Vector2().x(150).y(centroY - 43),
-            new Vector2().x(190).y(44),
-            true
-        );
-
         this.placaPontuacao = new Placa(
             "",
-            new Vector2().x(150).y(centroY + 43),
-            new Vector2().x(190).y(44),
+            new Vector2().x(150).y(centroY),
+            new Vector2().x(180).y(58),
             true
         );
 
@@ -62,7 +54,6 @@ public final class BarraStatus implements Desenhavel {
     public void desenhar() {
         placaBarra.desenhar();
 
-        placaVida.definirTexto(String.format("%d HP", jogador.vida()));
         placaPontuacao.definirTexto(
             String.format("%d pts", jogador.pontuador.pontuacaoAtual())
         );
@@ -70,7 +61,6 @@ public final class BarraStatus implements Desenhavel {
             String.format("x%d", jogador.pontuador.sequenciaAtual())
         );
 
-        placaVida.desenhar();
         placaPontuacao.desenhar();
         placaSequencia.desenhar();
         digitador.desenhar();
