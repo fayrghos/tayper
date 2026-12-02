@@ -2,6 +2,7 @@ package core;
 
 import com.raylib.Raylib;
 import com.raylib.Raylib.Vector2;
+import core.entidades.Bala;
 import core.entidades.Inimigo;
 import core.entidades.Jogador;
 import core.mapa.Cenario;
@@ -19,9 +20,10 @@ import utils.fluxo.Desenhavel;
  */
 public final class Partida implements Atualizavel, Desenhavel {
 
-    private static final float INTERVALO_SPAWN_MAX = 4;
-    private static final float INTERVALO_SPAWN_MIN = 2;
-    private static final int MAXIMO_ABATES_PROGRESSO = 50;
+    private static final float INTERVALO_SPAWN_MAX = 4f;
+    private static final float INTERVALO_SPAWN_MIN = 2f;
+
+    private static final int MAXIMO_ABATES_PROGRESSO = 70;
     private static final float RAIO_ELIMINACAO_CONTATO = 256;
 
     private static final String[] PALAVRAS = {
@@ -89,6 +91,7 @@ public final class Partida implements Atualizavel, Desenhavel {
     public final Pontuador pontuador = new Pontuador();
 
     public ArrayList<Inimigo> inimigos = new ArrayList<>();
+    private final ArrayList<Bala> balas = new ArrayList<>();
     private int inimigosAbatidos = 0;
 
     private float chanceSpawnDuplo = 0.2f;
@@ -109,12 +112,23 @@ public final class Partida implements Atualizavel, Desenhavel {
             inimigos.get(i).desenhar();
         }
 
+        for (Bala bala : balas) {
+            bala.desenhar();
+        }
+
         status.desenhar();
     }
 
     @Override
     public void atualizar() {
         float tempoDecorrido = Raylib.GetFrameTime();
+        jogador.atualizar(tempoDecorrido);
+
+        for (Bala bala : balas) {
+            bala.mover(tempoDecorrido);
+        }
+        balas.removeIf(bala -> !bala.ativa());
+
         stampUltimoSpawn += tempoDecorrido;
 
         float progresso = Math.min(
@@ -150,10 +164,12 @@ public final class Partida implements Atualizavel, Desenhavel {
 
                 if (inimigo.testarPalavra(entrada)) {
                     jogador.causarDano(inimigo);
-                    jogador.pontuador.incrementar(10);
+                    jogador.pontuador.incrementar(
+                        inimigo.palavraChave.length()
+                    );
 
                     if (!inimigo.ativa()) {
-                        registrarAbate();
+                        registrarAbate(inimigo);
                     }
 
                     encontrado = true;
@@ -197,12 +213,14 @@ public final class Partida implements Atualizavel, Desenhavel {
                     RAIO_ELIMINACAO_CONTATO * RAIO_ELIMINACAO_CONTATO
             ) {
                 inimigo.receberDano(inimigo.vida());
-                registrarAbate();
+                registrarAbate(inimigo);
             }
         }
     }
 
-    private void registrarAbate() {
+    private void registrarAbate(Inimigo inimigo) {
+        Vector2 origem = jogador.prepararDisparo(inimigo.posicao);
+        balas.add(new Bala(origem, inimigo.posicao));
         inimigosAbatidos++;
 
         if (inimigosAbatidos <= MAXIMO_ABATES_PROGRESSO) {

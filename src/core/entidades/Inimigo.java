@@ -3,21 +3,34 @@ package core.entidades;
 import com.raylib.Raylib;
 import com.raylib.Raylib.Vector2;
 import core.sprites.FolhaSprite;
+import java.util.Random;
 import ui.componentes.Placa;
 
 /**
- * Representa um inimigo no jogo
+ * Representa um inimigo no jogo.
  */
 public class Inimigo extends Entidade {
 
-    private static final float VELOCIDADE = 48;
+    private float velocidade = 48;
+
+    private static final String[] SPRITES = {
+        "entidades/zumbi_a",
+        "entidades/zumbi_b",
+        "entidades/zumbi_c",
+        "entidades/zumbi_d",
+    };
 
     public String palavraChave;
     private Placa caixaPalavra;
 
     public Inimigo(Vector2 posicao, String palavraChave) {
-        super(1, posicao, new FolhaSprite("zumbi"));
+        super(
+            1,
+            posicao,
+            new FolhaSprite(SPRITES[new Random().nextInt(SPRITES.length)])
+        );
         this.palavraChave = palavraChave;
+        this.velocidade -= palavraChave.length() * 1f;
         this.caixaPalavra = new Placa(
             palavraChave,
             Raylib.Vector2Subtract(posicao, new Vector2().y(64)),
@@ -43,7 +56,7 @@ public class Inimigo extends Entidade {
         Vector2 novaPosicao = Raylib.Vector2MoveTowards(
             posicao,
             destino,
-            VELOCIDADE * tempoDecorrido
+            velocidade * tempoDecorrido
         );
 
         caixaPalavra.mover(Raylib.Vector2Subtract(novaPosicao, posicao));
@@ -59,7 +72,7 @@ public class Inimigo extends Entidade {
             return;
         }
 
-        sprites.desenhar((int) Raylib.GetTime() % 3, posicao);
+        sprites.desenhar((int) (Raylib.GetTime() * 8) % 3, posicao);
         caixaPalavra.desenhar();
     }
 }
