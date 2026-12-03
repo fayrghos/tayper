@@ -2,11 +2,9 @@ package core.mapa;
 
 import com.raylib.Raylib;
 import core.sprites.FolhaSprite;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import utils.fluxo.Desenhavel;
 
 /**
@@ -18,7 +16,6 @@ public final class Cenario implements Desenhavel {
 
     private static final int COLUNAS = 21;
     private static final int LINHAS = 9;
-    private static final String SPRITE_DINAMITE = "decoracoes/dinamite";
 
     private enum TipoTile {
         GRAMA("chao/grama"),
@@ -46,10 +43,6 @@ public final class Cenario implements Desenhavel {
                 new PosicaoTile(19, 4),
                 new PosicaoTile(19, 7)
             )
-        ),
-        new GrupoDecalques(
-            SPRITE_DINAMITE,
-            List.of(new PosicaoTile(10, 3), new PosicaoTile(10, 5))
         )
     );
 
@@ -89,7 +82,6 @@ public final class Cenario implements Desenhavel {
     private static final Map<String, FolhaSprite> SPRITES = carregarSprites();
 
     private final TipoTile[][] tiles = new TipoTile[LINHAS][COLUNAS];
-    private final List<PosicaoTile> dinamites = new ArrayList<>();
 
     public Cenario() {
         for (int linha = 0; linha < LINHAS; linha++) {
@@ -106,40 +98,6 @@ public final class Cenario implements Desenhavel {
                 tiles[posicao.linha()][posicao.coluna()] = grupo.tipo();
             }
         }
-
-        for (GrupoDecalques grupo : DECALQUES) {
-            if (grupo.sprite().equals(SPRITE_DINAMITE)) {
-                dinamites.addAll(grupo.posicoes());
-            }
-        }
-    }
-
-    /**
-     * Detona e remove a dinamite mais próxima da posição informada.
-     *
-     * @param origem A posição usada para procurar a dinamite mais próxima.
-     * @return A posição da dinamite detonada, ou vazio se não houver dinamites.
-     */
-    public Optional<Raylib.Vector2> detonarDinamite(Raylib.Vector2 origem) {
-        if (dinamites.isEmpty()) {
-            return Optional.empty();
-        }
-
-        int indiceMaisProximo = 0;
-        float menorDistancia = Float.MAX_VALUE;
-
-        for (int i = 0; i < dinamites.size(); i++) {
-            float distancia = Raylib.Vector2DistanceSqr(
-                origem,
-                dinamites.get(i).centro()
-            );
-            if (distancia < menorDistancia) {
-                menorDistancia = distancia;
-                indiceMaisProximo = i;
-            }
-        }
-
-        return Optional.of(dinamites.remove(indiceMaisProximo).centro());
     }
 
     /**
@@ -184,10 +142,6 @@ public final class Cenario implements Desenhavel {
         }
 
         for (GrupoDecalques grupo : DECALQUES) {
-            if (grupo.sprite().equals(SPRITE_DINAMITE)) {
-                continue;
-            }
-
             FolhaSprite sprite = SPRITES.get(grupo.sprite());
             for (PosicaoTile posicao : grupo.posicoes()) {
                 sprite.desenhar(posicao.centro());
@@ -196,11 +150,6 @@ public final class Cenario implements Desenhavel {
 
         for (Pampa pampa : PAMPAS) {
             pampa.desenhar();
-        }
-
-        FolhaSprite spriteDinamite = SPRITES.get(SPRITE_DINAMITE);
-        for (PosicaoTile dinamite : dinamites) {
-            spriteDinamite.desenhar(dinamite.centro());
         }
     }
 }

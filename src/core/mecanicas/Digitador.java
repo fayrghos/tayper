@@ -14,7 +14,7 @@ import utils.fluxo.Desenhavel;
  */
 public final class Digitador implements Atualizavel, Desenhavel {
 
-    private static final int TAMANHO_MAX = 16;
+    private static final int TAMANHO_MAX = 12;
     private static final String CHARS_VALIDOS =
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ" +
         "çáéíóúâêôãõÇÁÉÍÓÚÂÊÔÃÕ";

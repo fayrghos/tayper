@@ -7,9 +7,12 @@ import core.entidades.Bala;
 import core.entidades.Inimigo;
 import core.entidades.Jogador;
 import core.mapa.Cenario;
+import core.mapa.Dinamite;
+import core.mapa.PosicaoTile;
 import core.mecanicas.Digitador;
 import core.mecanicas.Spawner;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import ui.conjuntos.BarraStatus;
 import utils.Geral;
@@ -34,6 +37,12 @@ public final class Partida implements Atualizavel, Desenhavel {
     public ArrayList<Inimigo> inimigos = new ArrayList<>();
     private final ArrayList<Bala> balas = new ArrayList<>();
     private final ArrayList<Explosao> explosoes = new ArrayList<>();
+    private final ArrayList<Dinamite> dinamites = new ArrayList<>(
+        List.of(
+            new Dinamite(new PosicaoTile(10, 3).centro()),
+            new Dinamite(new PosicaoTile(10, 5).centro())
+        )
+    );
 
     private final Spawner geradorInimigos = new Spawner();
 
@@ -102,6 +111,10 @@ public final class Partida implements Atualizavel, Desenhavel {
     @Override
     public void desenhar() {
         cenario.desenhar();
+
+        for (Dinamite dinamite : dinamites) {
+            dinamite.desenhar();
+        }
 
         jogador.desenhar();
 
@@ -179,7 +192,7 @@ public final class Partida implements Atualizavel, Desenhavel {
 
         Optional<Vector2> posicaoExplosao =
             jogador.vida() > 1
-                ? cenario.detonarDinamite(jogador.posicao)
+                ? detonarDinamiteMaisProxima(jogador.posicao)
                 : Optional.empty();
 
         if (posicaoExplosao.isPresent()) {
@@ -208,5 +221,27 @@ public final class Partida implements Atualizavel, Desenhavel {
                 }
             }
         }
+    }
+
+    private Optional<Vector2> detonarDinamiteMaisProxima(Vector2 origem) {
+        if (dinamites.isEmpty()) {
+            return Optional.empty();
+        }
+
+        int indiceMaisProximo = 0;
+        float menorDistancia = Float.MAX_VALUE;
+
+        for (int i = 0; i < dinamites.size(); i++) {
+            float distancia = Raylib.Vector2DistanceSqr(
+                origem,
+                dinamites.get(i).posicao()
+            );
+            if (distancia < menorDistancia) {
+                menorDistancia = distancia;
+                indiceMaisProximo = i;
+            }
+        }
+
+        return Optional.of(dinamites.remove(indiceMaisProximo).posicao());
     }
 }

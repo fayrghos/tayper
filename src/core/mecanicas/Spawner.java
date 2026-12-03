@@ -14,7 +14,7 @@ public final class Spawner {
 
     private static final float INTERVALO_SPAWN_MAXIMO = 4f;
     private static final float INTERVALO_SPAWN_MINIMO = 2f;
-    private static final int ABATES_PARA_PROGRESSO_MAXIMO = 70;
+    private static final int ABATES_PARA_MAXIMO = 85;
 
     private static final List<String> PALAVRAS = List.of(
         "Andar",
@@ -75,7 +75,7 @@ public final class Spawner {
     private int abates;
     private final Random aleatorio = new Random();
 
-    private float chanceSpawnDuplo = 0.2f;
+    private float chanceSpawnDuplo = 0.1f;
     private float tempoDesdeSpawn;
     private float tempoInibido;
 
@@ -93,10 +93,7 @@ public final class Spawner {
 
         tempoDesdeSpawn += tempoDecorrido;
 
-        float progresso = Math.min(
-            (float) abates / ABATES_PARA_PROGRESSO_MAXIMO,
-            1
-        );
+        float progresso = Math.min((float) abates / ABATES_PARA_MAXIMO, 1);
         float intervaloSpawn =
             INTERVALO_SPAWN_MAXIMO -
             (INTERVALO_SPAWN_MAXIMO - INTERVALO_SPAWN_MINIMO) * progresso;
@@ -124,9 +121,9 @@ public final class Spawner {
     public void registrarAbate() {
         abates++;
 
-        if (abates <= ABATES_PARA_PROGRESSO_MAXIMO) {
-            int abatesRestantes = ABATES_PARA_PROGRESSO_MAXIMO - abates + 1;
-            chanceSpawnDuplo += (1 - chanceSpawnDuplo) / abatesRestantes;
+        if (abates <= ABATES_PARA_MAXIMO) {
+            int abatesRestantes = ABATES_PARA_MAXIMO - abates + 1;
+            chanceSpawnDuplo += (0.6f - chanceSpawnDuplo) / abatesRestantes;
         }
     }
 
