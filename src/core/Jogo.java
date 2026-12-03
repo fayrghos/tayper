@@ -37,6 +37,10 @@ public final class Jogo implements Atualizavel, Desenhavel {
             new TelaMorte(this)
         );
         this.telaAtual = telas.get(TipoTela.INICIAL);
+
+        try (var icone = Raylib.LoadImage("assets/misc/icone.png")) {
+            Raylib.SetWindowIcon(icone);
+        }
     }
 
     /**
