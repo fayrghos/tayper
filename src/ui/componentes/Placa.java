@@ -2,7 +2,6 @@ package ui.componentes;
 
 import com.raylib.Colors;
 import com.raylib.Raylib;
-import com.raylib.Raylib.Rectangle;
 import com.raylib.Raylib.Vector2;
 import utils.Geral;
 
@@ -12,6 +11,24 @@ import utils.Geral;
 public class Placa extends Quadro {
 
     protected Texto texto;
+
+    private Quadro seletores[] = new Quadro[2];
+
+    private void gerarSeletores() {
+        // Facilmente o código mais feio que eu já fiz
+        for (int i = 0; i < seletores.length; i++) {
+            seletores[i] = new Quadro(
+                Raylib.Vector2Add(
+                    posicao,
+                    new Vector2()
+                        .y(tamanho.y() / 2)
+                        .x(i % 2 == 0 ? -32 : tamanho.x() + 32)
+                ),
+                new Vector2().x(16).y(16),
+                true
+            );
+        }
+    }
 
     public Placa(
         String linha,
@@ -26,6 +43,8 @@ public class Placa extends Quadro {
             Raylib.Vector2Add(this.posicao, Geral.divideVetor(tamanho, 2)),
             Colors.BLACK
         );
+
+        gerarSeletores();
     }
 
     /**
@@ -44,16 +63,13 @@ public class Placa extends Quadro {
     }
 
     /**
-     * Desenha uma moldura de seleção ao redor dessa caixa.
+     * Desenha seletores ao lado da caixa.
      * Projetado para ser utilizado com botões de menu.
      */
-    public void desenharMoldura() {
-        Rectangle exterior = new Rectangle()
-            .x(this.posicao.x() - 15)
-            .y(this.posicao.y() - 15)
-            .width(this.tamanho.x() + 30)
-            .height(this.tamanho.y() + 30);
-        Raylib.DrawRectangleLinesEx(exterior, 5, Colors.BLACK);
+    public void desenharSeletores() {
+        for (int i = 0; i < seletores.length; i++) {
+            seletores[i].desenhar();
+        }
     }
 
     /**

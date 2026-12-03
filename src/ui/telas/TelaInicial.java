@@ -95,7 +95,7 @@ public final class TelaInicial extends Tela {
             botoes[i].desenhar();
 
             if (cicloBotao.atual == i) {
-                botoes[i].desenharMoldura();
+                botoes[i].desenharSeletores();
             }
         }
     }
