@@ -56,7 +56,6 @@ public final class Partida implements Atualizavel, Desenhavel {
         for (Bala bala : balas) {
             bala.mover(tempoDecorrido);
         }
-
         balas.removeIf(bala -> !bala.ativa());
 
         inimigos.addAll(geradorInimigos.atualizar(tempoDecorrido));
@@ -64,6 +63,7 @@ public final class Partida implements Atualizavel, Desenhavel {
         for (Inimigo inimigo : inimigos) {
             inimigo.moverEmDirecao(jogador.posicao, tempoDecorrido);
         }
+        inimigos.removeIf(inimigo -> !inimigo.ativa());
 
         processarContatoInimigo();
 
@@ -93,12 +93,10 @@ public final class Partida implements Atualizavel, Desenhavel {
                 }
             }
 
-            if (!encontrado) {
+            if (!encontrado && !entrada.isEmpty()) {
                 jogador.pontuador.reiniciarSequencia();
             }
         }
-
-        inimigos.removeIf(inimigo -> !inimigo.ativa());
     }
 
     @Override
