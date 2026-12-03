@@ -34,32 +34,17 @@ public final class Partida implements Atualizavel, Desenhavel {
     public ArrayList<Inimigo> inimigos = new ArrayList<>();
     private final ArrayList<Bala> balas = new ArrayList<>();
     private final ArrayList<Explosao> explosoes = new ArrayList<>();
+
     private final Spawner geradorInimigos = new Spawner();
+
+    private boolean pausada = false;
 
     public Partida() {
         this.status = new BarraStatus(jogador, digitador);
     }
 
-    @Override
-    public void desenhar() {
-        cenario.desenhar();
-
-        jogador.desenhar();
-
-        // Inimigos antigos devem ter prioridade
-        for (int i = inimigos.size() - 1; i >= 0; i--) {
-            inimigos.get(i).desenhar();
-        }
-
-        for (Bala bala : balas) {
-            bala.desenhar();
-        }
-
-        for (Explosao explosao : explosoes) {
-            explosao.desenhar();
-        }
-
-        status.desenhar();
+    public void alternarPausa() {
+        pausada = !pausada;
     }
 
     @Override
@@ -114,6 +99,60 @@ public final class Partida implements Atualizavel, Desenhavel {
         }
 
         inimigos.removeIf(inimigo -> !inimigo.ativa());
+    }
+
+    @Override
+    public void desenhar() {
+        cenario.desenhar();
+
+        jogador.desenhar();
+
+        // Inimigos antigos devem ter prioridade
+        for (int i = inimigos.size() - 1; i >= 0; i--) {
+            inimigos.get(i).desenhar();
+        }
+
+        for (Bala bala : balas) {
+            bala.desenhar();
+        }
+
+        for (Explosao explosao : explosoes) {
+            explosao.desenhar();
+        }
+
+        status.desenhar();
+    }
+
+    public void desenharMinimo() {
+        cenario.desenhar();
+        status.desenharMinimo();
+    }
+
+    public boolean estaPausada() {
+        return pausada;
+    }
+
+    /**
+     * Atualiza as animações de explosão e remove as que terminaram.
+     *
+     * @param tempoDecorrido O tempo decorrido desde a atualização anterior.
+     */
+    private void atualizarExplosoes(float tempoDecorrido) {
+        for (Explosao explosao : explosoes) {
+            explosao.atualizar(tempoDecorrido);
+        }
+
+        explosoes.removeIf(Explosao::terminou);
+    }
+
+    /**
+     * Anima o jogador e cria um projétil em direção ao inimigo eliminado.
+     *
+     * @param inimigo O inimigo atingido pelo disparo.
+     */
+    private void dispararEm(Inimigo inimigo) {
+        Vector2 origem = jogador.prepararDisparo(inimigo.posicao);
+        balas.add(new Bala(origem, inimigo.posicao));
     }
 
     /**
@@ -171,28 +210,5 @@ public final class Partida implements Atualizavel, Desenhavel {
                 }
             }
         }
-    }
-
-    /**
-     * Atualiza as animações de explosão e remove as que terminaram.
-     *
-     * @param tempoDecorrido O tempo decorrido desde a atualização anterior.
-     */
-    private void atualizarExplosoes(float tempoDecorrido) {
-        for (Explosao explosao : explosoes) {
-            explosao.atualizar(tempoDecorrido);
-        }
-
-        explosoes.removeIf(Explosao::terminou);
-    }
-
-    /**
-     * Anima o jogador e cria um projétil em direção ao inimigo eliminado.
-     *
-     * @param inimigo O inimigo atingido pelo disparo.
-     */
-    private void dispararEm(Inimigo inimigo) {
-        Vector2 origem = jogador.prepararDisparo(inimigo.posicao);
-        balas.add(new Bala(origem, inimigo.posicao));
     }
 }

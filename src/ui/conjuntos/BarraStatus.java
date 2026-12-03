@@ -67,4 +67,8 @@ public final class BarraStatus implements Desenhavel {
         placaSequencia.desenhar();
         digitador.desenhar();
     }
+
+    public void desenharMinimo() {
+        placaBarra.desenhar();
+    }
 }

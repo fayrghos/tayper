@@ -14,13 +14,15 @@ import utils.fluxo.Desenhavel;
  */
 public final class Digitador implements Atualizavel, Desenhavel {
 
-    public Texto texto;
     private static final int TAMANHO_MAX = 16;
     private static final String CHARS_VALIDOS =
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ" +
         "çáéíóúâêôãõÇÁÉÍÓÚÂÊÔÃÕ";
 
     private final Placa placa;
+
+    public Texto texto;
+    private Texto textoPausa;
     private final Texto cursor;
 
     public Digitador() {
@@ -36,7 +38,15 @@ public final class Digitador implements Atualizavel, Desenhavel {
         );
 
         this.texto = new Texto("", 80f, centro, Colors.BLACK).espaco(10);
+
         this.cursor = new Texto("_", 80f, centro, Colors.BLACK).espaco(10);
+
+        this.textoPausa = new Texto(
+            "- Pausado -",
+            80f,
+            centro,
+            Colors.BLACK
+        ).espaco(10);
     }
 
     @Override
@@ -56,7 +66,16 @@ public final class Digitador implements Atualizavel, Desenhavel {
 
     @Override
     public void desenhar() {
+        desenhar(false);
+    }
+
+    public void desenhar(boolean pausa) {
         placa.desenhar();
+
+        if (pausa) {
+            textoPausa.desenhar();
+            return;
+        }
 
         if (texto.linha.isEmpty()) {
             if (Raylib.GetTime() % 1.0 < 0.5) {

@@ -31,19 +31,6 @@ public final class Cenario implements Desenhavel {
         }
     }
 
-    private record PosicaoTile(int coluna, int linha) {
-        /**
-         * Converte a posição do tile para o centro em coordenadas da tela.
-         *
-         * @return O centro do tile em coordenadas da tela.
-         */
-        Raylib.Vector2 centro() {
-            return new Raylib.Vector2()
-                .x(coluna * TAMANHO_TILE + TAMANHO_TILE / 2)
-                .y(linha * TAMANHO_TILE + TAMANHO_TILE / 2);
-        }
-    }
-
     private record GrupoDecalques(String sprite, List<PosicaoTile> posicoes) {}
 
     private record GrupoTiles(TipoTile tipo, List<PosicaoTile> posicoes) {}

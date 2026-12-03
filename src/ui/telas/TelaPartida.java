@@ -1,5 +1,6 @@
 package ui.telas;
 
+import com.raylib.Raylib;
 import core.Jogo;
 import ui.telas.base.Tela;
 import ui.telas.base.TipoTela;
@@ -20,11 +21,35 @@ public final class TelaPartida extends Tela {
 
     @Override
     public void desenhar() {
+        if (jogo.partida().estaPausada()) {
+            jogo.partida().desenharMinimo();
+
+            Raylib.DrawRectangle(
+                0,
+                0,
+                Jogo.LARGURA,
+                Jogo.ALTURA,
+                Raylib.GetColor(0x00000088)
+            );
+
+            jogo.partida().digitador.desenhar(true);
+
+            return;
+        }
+
         jogo.partida().desenhar();
     }
 
     @Override
     public void atualizar() {
+        if (Raylib.IsKeyPressed(Raylib.KEY_ESCAPE)) {
+            jogo.partida().alternarPausa();
+        }
+
+        if (jogo.partida().estaPausada()) {
+            return;
+        }
+
         jogo.partida().atualizar();
 
         if (jogo.partida().jogador.vida() < 1) {
