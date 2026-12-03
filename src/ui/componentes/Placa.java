@@ -28,6 +28,15 @@ public class Placa extends Quadro {
         );
     }
 
+    /**
+     * Substitui o texto exibido pela placa.
+     *
+     * @param novoTexto O novo texto da placa.
+     */
+    public void definirTexto(String novoTexto) {
+        this.texto.linha = novoTexto;
+    }
+
     @Override
     public void desenhar() {
         super.desenhar();
@@ -61,11 +70,9 @@ public class Placa extends Quadro {
     }
 
     /**
-     * Substitui o texto exibido pela placa.
-     *
-     * @param novoTexto O novo texto da placa.
+     * Retorna o texto da placa.
      */
-    public void definirTexto(String novoTexto) {
-        this.texto.linha = novoTexto;
+    public Texto texto() {
+        return this.texto;
     }
 }

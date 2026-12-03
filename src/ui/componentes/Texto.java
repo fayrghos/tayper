@@ -16,7 +16,7 @@ public class Texto implements Desenhavel {
     protected Vector2 posicao;
     protected int espaco = 1;
 
-    protected final float tamanho;
+    protected float tamanho;
     protected final Font fonte;
     protected final Color cor;
 
@@ -35,6 +35,17 @@ public class Texto implements Desenhavel {
      */
     public Texto espaco(int novoEspaco) {
         this.espaco = novoEspaco;
+        return this;
+    }
+
+    /**
+     * Aplica um novo tamanho ao texto.
+     *
+     * @param novoTamanho O novo tamanho do texto.
+     * @return Este texto com o tamanho atualizado.
+     */
+    public Texto tamanho(float novoTamanho) {
+        this.tamanho = novoTamanho;
         return this;
     }
 

@@ -1,6 +1,7 @@
 package core.mapa;
 
 import com.raylib.Raylib;
+import core.Jogo;
 import core.sprites.FolhaSprite;
 import java.util.HashMap;
 import java.util.List;
@@ -101,6 +102,28 @@ public final class Cenario implements Desenhavel {
     }
 
     /**
+     * Preenche o mapa repetindo a textura informada em todos os tiles.
+     *
+     * @param textura A textura a ser repetida pelo mapa.
+     */
+    public static void desenharTextura(FolhaSprite textura) {
+        Raylib.SetTextureFilter(
+            textura.getTextura(),
+            Raylib.TEXTURE_FILTER_POINT
+        );
+
+        for (int y = 0; y < Jogo.ALTURA; y += TAMANHO_TILE) {
+            for (int x = 0; x < Jogo.LARGURA; x += TAMANHO_TILE) {
+                textura.desenhar(
+                    new Raylib.Vector2()
+                        .x(x + TAMANHO_TILE / 2)
+                        .y(y + TAMANHO_TILE / 2)
+                );
+            }
+        }
+    }
+
+    /**
      * Carrega os sprites usados pelos tiles e decalques do cenário.
      *
      * @return Os sprites indexados por seus caminhos.
@@ -128,15 +151,17 @@ public final class Cenario implements Desenhavel {
 
     @Override
     public void desenhar() {
-        for (int linha = 0; linha < LINHAS; linha++) {
-            int y = linha * TAMANHO_TILE;
+        desenharTextura(SPRITES.get(TipoTile.GRAMA.nomeSprite));
 
+        for (int linha = 0; linha < LINHAS; linha++) {
             for (int coluna = 0; coluna < COLUNAS; coluna++) {
-                int x = coluna * TAMANHO_TILE;
-                SPRITES.get(tiles[linha][coluna].nomeSprite).desenhar(
-                    new Raylib.Vector2()
-                        .x(x + TAMANHO_TILE / 2)
-                        .y(y + TAMANHO_TILE / 2)
+                TipoTile tipo = tiles[linha][coluna];
+                if (tipo == TipoTile.GRAMA) {
+                    continue;
+                }
+
+                SPRITES.get(tipo.nomeSprite).desenhar(
+                    new PosicaoTile(coluna, linha).centro()
                 );
             }
         }
