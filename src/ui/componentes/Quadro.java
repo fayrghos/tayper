@@ -21,6 +21,14 @@ public class Quadro implements Desenhavel {
     protected Vector2 posicao;
     protected Vector2 tamanho;
 
+    public Vector2 posicao() {
+        return this.posicao;
+    }
+
+    public Vector2 tamanho() {
+        return this.tamanho;
+    }
+
     private FolhaSprite texturaFundo;
 
     public Quadro(Vector2 posicao, Vector2 tamanho, boolean centralizar) {

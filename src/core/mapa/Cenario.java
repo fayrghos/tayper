@@ -80,7 +80,7 @@ public final class Cenario implements Desenhavel {
         )
     );
 
-    private static final Map<String, FolhaSprite> SPRITES = carregarSprites();
+    public static final Map<String, FolhaSprite> SPRITES = carregarSprites();
 
     private final TipoTile[][] tiles = new TipoTile[LINHAS][COLUNAS];
 

@@ -24,15 +24,16 @@ import utils.fluxo.Desenhavel;
  */
 public final class Partida implements Atualizavel, Desenhavel {
 
-    private static final float RAIO_ELIMINACAO_CONTATO = 256;
+    private static final float RAIO_ELIMINACAO_CONTATO = 256f;
     private static final float DURACAO_EFEITO_EXPLOSAO = 5f;
 
     public final Jogador jogador = new Jogador(Geral.obterCentroTile(10, 4));
+
     public final BarraStatus status;
-
     public final Cenario cenario = new Cenario();
-
     public final Digitador digitador = new Digitador();
+
+    private boolean pausada = false;
 
     public ArrayList<Inimigo> inimigos = new ArrayList<>();
     private final ArrayList<Bala> balas = new ArrayList<>();
@@ -45,8 +46,6 @@ public final class Partida implements Atualizavel, Desenhavel {
     );
 
     private final Spawner geradorInimigos = new Spawner();
-
-    private boolean pausada = false;
 
     public Partida() {
         this.status = new BarraStatus(jogador, digitador);
