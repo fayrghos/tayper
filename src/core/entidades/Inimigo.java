@@ -34,10 +34,16 @@ public class Inimigo extends Entidade {
         );
         this.palavraChave = palavraChave;
         this.velocidade -= palavraChave.length() * 1f;
+        float larguraTexto = Raylib.MeasureTextEx(
+            Raylib.GetFontDefault(),
+            palavraChave,
+            30f,
+            2
+        ).x();
         this.caixaPalavra = new Placa(
             palavraChave,
             Raylib.Vector2Subtract(posicao, new Vector2().y(64)),
-            new Vector2().x(192).y(40),
+            new Vector2().x(larguraTexto + 32).y(40),
             true
         );
     }
