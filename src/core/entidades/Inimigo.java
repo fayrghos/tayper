@@ -37,7 +37,7 @@ public class Inimigo extends Entidade {
         this.caixaPalavra = new Placa(
             palavraChave,
             Raylib.Vector2Subtract(posicao, new Vector2().y(64)),
-            new Vector2().x(128).y(32),
+            new Vector2().x(192).y(40),
             true
         );
     }

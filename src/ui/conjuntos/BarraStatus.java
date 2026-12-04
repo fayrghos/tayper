@@ -5,6 +5,8 @@ import core.Jogo;
 import core.entidades.Jogador;
 import core.mecanicas.Digitador;
 import core.sprites.FolhaSprite;
+import java.text.NumberFormat;
+import java.util.Locale;
 import ui.componentes.Placa;
 import utils.fluxo.Desenhavel;
 
@@ -20,6 +22,8 @@ public final class BarraStatus implements Desenhavel {
     private final Placa placaBarra;
     private final Placa placaPontuacao;
     private final Placa placaSequencia;
+    private final NumberFormat formatadorPontuacao =
+        NumberFormat.getIntegerInstance(Locale.forLanguageTag("pt-BR"));
 
     public BarraStatus(Jogador jogador, Digitador digitador) {
         this.jogador = jogador;
@@ -54,8 +58,11 @@ public final class BarraStatus implements Desenhavel {
     public void desenhar() {
         placaBarra.desenhar();
 
+        int pontuacao = jogador.pontuador.pontuacaoAtual();
         placaPontuacao.definirTexto(
-            String.format("%d pts", jogador.pontuador.pontuacaoAtual())
+            pontuacao > 999_999
+                ? "Eita!"
+                : formatadorPontuacao.format(pontuacao) + " pts"
         );
         placaSequencia.definirTexto(
             String.format("x%d", jogador.pontuador.sequenciaAtual())

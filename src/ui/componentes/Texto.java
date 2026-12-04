@@ -14,7 +14,7 @@ public class Texto implements Desenhavel {
 
     public String linha;
     protected Vector2 posicao;
-    protected int espaco = 1;
+    protected int espaco = 2;
 
     protected float tamanho;
     protected final Font fonte;
@@ -22,10 +22,10 @@ public class Texto implements Desenhavel {
 
     public Texto(String linha, float tamanho, Vector2 posicao, Color cor) {
         this.linha = linha;
-        this.tamanho = tamanho;
         this.posicao = posicao;
         this.cor = cor;
         this.fonte = Raylib.GetFontDefault();
+        this.tamanho = arredondarFonte(tamanho);
     }
 
     /**
@@ -45,8 +45,13 @@ public class Texto implements Desenhavel {
      * @return Este texto com o tamanho atualizado.
      */
     public Texto tamanho(float novoTamanho) {
-        this.tamanho = novoTamanho;
+        this.tamanho = arredondarFonte(novoTamanho);
         return this;
+    }
+
+    private float arredondarFonte(float tamanhoDesejado) {
+        float tamanhoBase = fonte.baseSize();
+        return (float) Math.ceil(tamanhoDesejado / tamanhoBase) * tamanhoBase;
     }
 
     @Override

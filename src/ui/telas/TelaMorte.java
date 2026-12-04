@@ -5,6 +5,8 @@ import com.raylib.Raylib.Vector2;
 import core.Jogo;
 import core.mapa.Cenario;
 import core.sprites.FolhaSprite;
+import java.text.NumberFormat;
+import java.util.Locale;
 import ui.componentes.Placa;
 import ui.componentes.Quadro;
 import ui.telas.base.Tela;
@@ -17,6 +19,8 @@ import utils.Ciclador;
 public final class TelaMorte extends Tela {
 
     private final FolhaSprite texturaTerra = new FolhaSprite("chao/terra");
+    private final NumberFormat formatadorPontuacao =
+        NumberFormat.getIntegerInstance(Locale.forLanguageTag("pt-BR"));
     private final Vector2 centro = new Vector2()
         .x(Jogo.LARGURA / 2)
         .y(Jogo.ALTURA / 2);
@@ -67,11 +71,12 @@ public final class TelaMorte extends Tela {
     @Override
     public void focar() {
         cicloBotao.atual = 0;
+        int pontuacao = jogo.partida().jogador.pontuador.pontuacaoAtual();
         placaPontos.definirTexto(
-            jogo.partida().jogador.pontuador.pontuacaoAtual() > 0
+            pontuacao > 0
                 ? String.format(
-                      "Você fez %d pontos!",
-                      jogo.partida().jogador.pontuador.pontuacaoAtual()
+                      "Você fez %s pontos!",
+                      formatadorPontuacao.format(pontuacao)
                   )
                 : "Você não fez nenhum ponto."
         );

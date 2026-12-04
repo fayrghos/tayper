@@ -37,6 +37,6 @@ public abstract class Tela implements Atualizavel, Desenhavel {
     @Override
     public void desenhar() {
         Raylib.ClearBackground(Colors.DARKGRAY);
-        Raylib.DrawText("Ainda não implementada...", 20, 20, 24, Colors.WHITE);
+        Raylib.DrawText("Ainda não implementada...", 20, 20, 30, Colors.WHITE);
     }
 }
