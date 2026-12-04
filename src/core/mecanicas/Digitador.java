@@ -59,6 +59,14 @@ public final class Digitador implements Atualizavel, Desenhavel {
         }
 
         if (Geral.segurandoTecla(Raylib.KEY_BACKSPACE)) {
+            if (
+                Raylib.IsKeyDown(Raylib.KEY_LEFT_CONTROL) ||
+                Raylib.IsKeyDown(Raylib.KEY_RIGHT_CONTROL)
+            ) {
+                apagarLinha();
+                return;
+            }
+
             apagarChar();
             return;
         }
