@@ -8,6 +8,7 @@ import ui.telas.TelaMorte;
 import ui.telas.TelaPartida;
 import ui.telas.base.Tela;
 import ui.telas.base.TipoTela;
+import utils.Geral;
 import utils.fluxo.Atualizavel;
 import utils.fluxo.Desenhavel;
 
@@ -18,9 +19,10 @@ public final class Jogo implements Atualizavel, Desenhavel {
 
     public static final int LARGURA = 1344;
     public static final int ALTURA = 756;
-    private boolean rodando = true;
 
+    private boolean rodando = true;
     private Map<TipoTela, Tela> telas;
+
     private Tela telaAtual;
 
     private Partida partidaAtiva;
@@ -38,9 +40,34 @@ public final class Jogo implements Atualizavel, Desenhavel {
         );
         this.telaAtual = telas.get(TipoTela.INICIAL);
 
-        try (var icone = Raylib.LoadImage("assets/misc/icone.png")) {
+        try (
+            var icone = Geral.processarIcone(
+                Raylib.LoadImage("assets/misc/icone.png")
+            )
+        ) {
             Raylib.SetWindowIcon(icone);
         }
+    }
+
+    /**
+     * Atualiza todo o estado do jogo.
+     */
+    public void atualizar() {
+        telaAtual.atualizar();
+    }
+
+    /**
+     * Redesenha toda a tela do jogo.
+     */
+    public void desenhar() {
+        telaAtual.desenhar();
+    }
+
+    /**
+     * Fecha o jogo.
+     */
+    public void encerrar() {
+        rodando = false;
     }
 
     /**
@@ -48,6 +75,17 @@ public final class Jogo implements Atualizavel, Desenhavel {
      */
     public void iniciarPartida() {
         this.partidaAtiva = new Partida();
+    }
+
+    /**
+     * Alterna para outra Tela cadastrada na instância do jogo.
+     *
+     * @param tela A tela de destino.
+     */
+    public void mudarTela(TipoTela tela) {
+        telaAtual.desfocar();
+        telaAtual = telas.get(tela);
+        telaAtual.focar();
     }
 
     /**
@@ -66,37 +104,5 @@ public final class Jogo implements Atualizavel, Desenhavel {
      */
     public boolean rodando() {
         return !Raylib.WindowShouldClose() && rodando;
-    }
-
-    /**
-     * Fecha o jogo.
-     */
-    public void encerrar() {
-        rodando = false;
-    }
-
-    /**
-     * Redesenha toda a tela do jogo.
-     */
-    public void desenhar() {
-        telaAtual.desenhar();
-    }
-
-    /**
-     * Atualiza todo o estado do jogo.
-     */
-    public void atualizar() {
-        telaAtual.atualizar();
-    }
-
-    /**
-     * Alterna para outra Tela cadastrada na instância do jogo.
-     *
-     * @param tela A tela de destino.
-     */
-    public void mudarTela(TipoTela tela) {
-        telaAtual.desfocar();
-        telaAtual = telas.get(tela);
-        telaAtual.focar();
     }
 }
