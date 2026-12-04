@@ -1,7 +1,6 @@
 package utils;
 
 import com.raylib.Raylib;
-import com.raylib.Raylib.Image;
 import com.raylib.Raylib.Vector2;
 import core.mapa.Cenario;
 
@@ -36,32 +35,6 @@ public final class Geral {
         return new Vector2()
             .x(coluna * tamanhoTile + tamanhoTile / 2)
             .y(linha * tamanhoTile + tamanhoTile / 2);
-    }
-
-    /**
-     * Corrige um bug relacionados ao RGB do ícone do programa.
-     *
-     * @param imagem A imagem crua.
-     * @return A imagem processada.
-     */
-    public static Image processarIcone(Image imagem) {
-        Raylib.ImageFormat(imagem, Raylib.PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
-
-        int tamanho = Math.multiplyExact(
-            Math.multiplyExact(imagem.width(), imagem.height()),
-            4
-        );
-
-        var pixels = imagem.data().position(0).limit(tamanho).asByteBuffer();
-
-        for (int indice = 0; indice < tamanho; indice += 4) {
-            pixels.put(indice, pixels.get(indice + 3));
-            pixels.put(indice + 1, pixels.get(indice + 2));
-            pixels.put(indice + 2, pixels.get(indice + 1));
-            pixels.put(indice + 3, pixels.get(indice));
-        }
-
-        return imagem;
     }
 
     /**

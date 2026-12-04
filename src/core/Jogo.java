@@ -8,7 +8,6 @@ import ui.telas.TelaMorte;
 import ui.telas.TelaPartida;
 import ui.telas.base.Tela;
 import ui.telas.base.TipoTela;
-import utils.Geral;
 import utils.fluxo.Atualizavel;
 import utils.fluxo.Desenhavel;
 
@@ -40,11 +39,7 @@ public final class Jogo implements Atualizavel, Desenhavel {
         );
         this.telaAtual = telas.get(TipoTela.INICIAL);
 
-        try (
-            var icone = Geral.processarIcone(
-                Raylib.LoadImage("assets/misc/icone.png")
-            )
-        ) {
+        try (var icone = Raylib.LoadImage("assets/misc/icone.png")) {
             Raylib.SetWindowIcon(icone);
         }
     }
