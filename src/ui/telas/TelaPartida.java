@@ -50,10 +50,6 @@ public final class TelaPartida extends Tela {
             return;
         }
 
-        if (Raylib.IsKeyPressed(Raylib.KEY_RIGHT_SHIFT)) {
-            jogo.partida().jogador.receberDano(999);
-        }
-
         jogo.partida().atualizar();
 
         if (jogo.partida().jogador.vida() < 1) {

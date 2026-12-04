@@ -24,19 +24,19 @@ public final class TelaInicial extends Tela {
     private final Placa[] botoes = {
         new Placa(
             "Iniciar",
-            new Vector2().x(Jogo.LARGURA / 2).y(Jogo.ALTURA - 260),
+            new Vector2().x(Jogo.LARGURA / 2).y(Jogo.ALTURA - 310),
             new Vector2().x(300).y(50),
             true
         ),
         new Placa(
             "Créditos",
-            new Vector2().x(Jogo.LARGURA / 2).y(Jogo.ALTURA - 180),
+            new Vector2().x(Jogo.LARGURA / 2).y(Jogo.ALTURA - 230),
             new Vector2().x(300).y(50),
             true
         ),
         new Placa(
             "Sair",
-            new Vector2().x(Jogo.LARGURA / 2).y(Jogo.ALTURA - 100),
+            new Vector2().x(Jogo.LARGURA / 2).y(Jogo.ALTURA - 150),
             new Vector2().x(300).y(50),
             true
         ),
@@ -57,12 +57,11 @@ public final class TelaInicial extends Tela {
 
         this.painelPrincipal = new Quadro(
             new Vector2().x(Jogo.LARGURA / 2).y(Jogo.ALTURA / 2),
-            new Vector2().x(800).y(Jogo.ALTURA),
+            new Vector2().x(800).y(600),
             true
         );
-        painelPrincipal.definirTexturaFundo(
-            new FolhaSprite("decoracoes/metal")
-        );
+
+        painelPrincipal.definirTexturaFundo(new FolhaSprite("chao/pedra"));
     }
 
     @Override

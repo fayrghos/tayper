@@ -33,9 +33,7 @@ public final class BarraStatus implements Desenhavel {
             new Vector2().x(Jogo.LARGURA - 10).y(ALTURA - 10),
             true
         );
-        this.placaBarra.definirTexturaFundo(
-            new FolhaSprite("decoracoes/metal")
-        );
+        this.placaBarra.definirTexturaFundo(new FolhaSprite("chao/pedra"));
 
         this.placaPontuacao = new Placa(
             "",

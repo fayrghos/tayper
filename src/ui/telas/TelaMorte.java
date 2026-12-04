@@ -68,9 +68,7 @@ public final class TelaMorte extends Tela {
 
     public TelaMorte(Jogo jogo) {
         super(jogo);
-        quadroPrincipal.definirTexturaFundo(
-            new FolhaSprite("decoracoes/metal")
-        );
+        quadroPrincipal.definirTexturaFundo(new FolhaSprite("chao/pedra"));
         placaPrincipal.texto().tamanho(32);
     }
 
