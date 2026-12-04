@@ -16,25 +16,28 @@ import utils.Ciclador;
  */
 public final class TelaMorte extends Tela {
 
+    private final FolhaSprite texturaTerra = new FolhaSprite("chao/terra");
+    private final Vector2 centro = new Vector2()
+        .x(Jogo.LARGURA / 2)
+        .y(Jogo.ALTURA / 2);
+
     private Quadro quadroPrincipal = new Quadro(
-        new Vector2().x(Jogo.LARGURA / 2).y(Jogo.ALTURA / 2),
-        new Vector2().x(640).y(384),
+        centro,
+        new Vector2().x(800).y(600),
         true
     );
 
     private Placa placaPrincipal = new Placa(
         "- Fim de Jogo -",
-        new Vector2().x(Jogo.LARGURA / 2).y(quadroPrincipal.posicao().y()),
-        new Vector2().x(320).y(64),
+        new Vector2().x(centro.x()).y(centro.y() - 210),
+        new Vector2().x(600).y(80),
         true
     );
 
     private Placa placaPontos = new Placa(
         "<Pontuação>",
-        new Vector2()
-            .x(Jogo.LARGURA / 2)
-            .y(quadroPrincipal.posicao().y() + 128),
-        new Vector2().x(512).y(64),
+        new Vector2().x(centro.x()).y(centro.y() - 28),
+        new Vector2().x(720).y(64),
         true
     );
 
@@ -42,26 +45,14 @@ public final class TelaMorte extends Tela {
     private Placa[] botoes = new Placa[] {
         new Placa(
             "Recomeçar",
-            new Vector2()
-                .x(Jogo.LARGURA / 2)
-                .y(
-                    quadroPrincipal.posicao().y() +
-                        quadroPrincipal.tamanho().y() -
-                        128
-                ),
-            new Vector2().x(192).y(40),
+            new Vector2().x(centro.x()).y(Jogo.ALTURA - 230),
+            new Vector2().x(300).y(50),
             true
         ),
         new Placa(
             "Menu",
-            new Vector2()
-                .x(Jogo.LARGURA / 2)
-                .y(
-                    quadroPrincipal.posicao().y() +
-                        quadroPrincipal.tamanho().y() -
-                        64
-                ),
-            new Vector2().x(192).y(40),
+            new Vector2().x(centro.x()).y(Jogo.ALTURA - 150),
+            new Vector2().x(300).y(50),
             true
         ),
     };
@@ -69,7 +60,8 @@ public final class TelaMorte extends Tela {
     public TelaMorte(Jogo jogo) {
         super(jogo);
         quadroPrincipal.definirTexturaFundo(new FolhaSprite("chao/pedra"));
-        placaPrincipal.texto().tamanho(32);
+        placaPrincipal.texto().tamanho(40);
+        placaPontos.texto().tamanho(28);
     }
 
     @Override
@@ -105,7 +97,7 @@ public final class TelaMorte extends Tela {
 
     @Override
     public void desenhar() {
-        Cenario.desenharTextura(Cenario.SPRITES.get("chao/terra"));
+        Cenario.desenharTextura(texturaTerra);
         quadroPrincipal.desenhar();
         placaPrincipal.desenhar();
         placaPontos.desenhar();

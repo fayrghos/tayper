@@ -2,8 +2,8 @@ package core;
 
 import com.raylib.Raylib;
 import java.util.Map;
-import ui.telas.TelaCreditos;
 import ui.telas.TelaInicial;
+import ui.telas.TelaInstrucoes;
 import ui.telas.TelaMorte;
 import ui.telas.TelaPartida;
 import ui.telas.base.Tela;
@@ -34,7 +34,7 @@ public final class Jogo implements Atualizavel, Desenhavel {
             TipoTela.PARTIDA,
             new TelaPartida(this),
             TipoTela.CREDITOS,
-            new TelaCreditos(this),
+            new TelaInstrucoes(this),
             TipoTela.MORTE,
             new TelaMorte(this)
         );

@@ -29,7 +29,7 @@ public final class TelaInicial extends Tela {
             true
         ),
         new Placa(
-            "Créditos",
+            "Instruções",
             new Vector2().x(Jogo.LARGURA / 2).y(Jogo.ALTURA - 230),
             new Vector2().x(300).y(50),
             true
