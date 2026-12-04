@@ -18,13 +18,13 @@ public final class TelaMorte extends Tela {
 
     private Quadro quadroPrincipal = new Quadro(
         new Vector2().x(Jogo.LARGURA / 2).y(Jogo.ALTURA / 2),
-        new Vector2().x(640).y(448),
+        new Vector2().x(640).y(384),
         true
     );
 
     private Placa placaPrincipal = new Placa(
         "- Fim de Jogo -",
-        new Vector2().x(Jogo.LARGURA / 2).y(quadroPrincipal.posicao().y() + 64),
+        new Vector2().x(Jogo.LARGURA / 2).y(quadroPrincipal.posicao().y()),
         new Vector2().x(320).y(64),
         true
     );
@@ -33,7 +33,7 @@ public final class TelaMorte extends Tela {
         "<Pontuação>",
         new Vector2()
             .x(Jogo.LARGURA / 2)
-            .y(quadroPrincipal.posicao().y() + 192),
+            .y(quadroPrincipal.posicao().y() + 128),
         new Vector2().x(512).y(64),
         true
     );
